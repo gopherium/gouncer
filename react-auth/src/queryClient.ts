@@ -5,10 +5,27 @@ import type { DefaultOptions, QueryCacheNotifyEvent } from '@tanstack/react-quer
 
 import { UnauthorizedError } from './api.js'
 import type { User } from './api.js'
-import { dropOtherQueries, isSessionQuery, sessionQueryKey } from './session.js'
+import { dropQueriesExceptSession, isSessionQuery, sessionQueryKey } from './session.js'
 
-/** sessionWrites are the cache events that can write the session data. */
-const sessionWrites: ReadonlySet<QueryCacheNotifyEvent['type']> = new Set(['added', 'updated'])
+/** sessionWriteEventTypes are the query cache event types that can write the session data. */
+const sessionWriteEventTypes: ReadonlySet<QueryCacheNotifyEvent['type']> = new Set(['added', 'updated'])
+
+/**
+ * Reads the id of the account a write to the live session entry holds.
+ * @param cache - The query cache the change comes from.
+ * @param event - The change the query cache reports.
+ * @returns The account id, or undefined when the change writes no account to the live session.
+ */
+function sessionAccountId(cache: QueryCache, event: QueryCacheNotifyEvent): string | undefined {
+	if (!sessionWriteEventTypes.has(event.type) || !isSessionQuery(event.query)) {
+		return undefined
+	}
+	if (cache.get(event.query.queryHash) !== event.query) {
+		return undefined
+	}
+	const account = event.query.state.data as User | null | undefined
+	return typeof account?.id === 'string' ? account.id : undefined
+}
 
 /**
  * Builds a query client that drops the session on an UnauthorizedError and every other read on an account change.
@@ -23,7 +40,7 @@ export function createAuthQueryClient(defaultOptions?: DefaultOptions): QueryCli
 	})
 	/** lastAccountId is the id of the last account the session answered, kept while it answers nobody. */
 	let lastAccountId: string | undefined
-	queryClient.getQueryCache().subscribe(dropOnAccountChange)
+	queryClient.getQueryCache().subscribe(dropQueriesOnAccountChange)
 
 	/**
 	 * Clears the cached session when the backend reports it gone.
@@ -39,21 +56,15 @@ export function createAuthQueryClient(defaultOptions?: DefaultOptions): QueryCli
 	 * Drops every other cached read when the session answers a different account than the last one.
 	 * @param event - The change the query cache reports.
 	 */
-	function dropOnAccountChange(event: QueryCacheNotifyEvent) {
-		if (!sessionWrites.has(event.type) || !isSessionQuery(event.query)) {
+	function dropQueriesOnAccountChange(event: QueryCacheNotifyEvent) {
+		const accountId = sessionAccountId(queryClient.getQueryCache(), event)
+		if (accountId === undefined) {
 			return
 		}
-		if (queryClient.getQueryCache().get(event.query.queryHash) !== event.query) {
-			return
+		if (lastAccountId !== undefined && accountId !== lastAccountId) {
+			dropQueriesExceptSession(queryClient)
 		}
-		const account = event.query.state.data as User | null | undefined
-		if (typeof account?.id !== 'string') {
-			return
-		}
-		if (lastAccountId !== undefined && account.id !== lastAccountId) {
-			dropOtherQueries(queryClient)
-		}
-		lastAccountId = account.id
+		lastAccountId = accountId
 	}
 
 	return queryClient

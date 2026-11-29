@@ -27,7 +27,7 @@ export function isSessionQuery(query: Query): boolean {
  * Drops every cached read but the session.
  * @param client - The query client holding the session.
  */
-export function dropOtherQueries(client: QueryClient): void {
+export function dropQueriesExceptSession(client: QueryClient): void {
 	client.removeQueries({ predicate: (query) => !isSessionQuery(query) })
 }
 
@@ -53,7 +53,7 @@ export function useLogout() {
 		onSuccess: async () => {
 			await queryClient.cancelQueries()
 			queryClient.setQueryData(sessionQueryKey, null)
-			dropOtherQueries(queryClient)
+			dropQueriesExceptSession(queryClient)
 		},
 	})
 }
@@ -66,5 +66,5 @@ export function useLogout() {
 export async function adoptSession(client: QueryClient, user: User): Promise<void> {
 	await client.cancelQueries()
 	client.setQueryData(sessionQueryKey, user)
-	dropOtherQueries(client)
+	dropQueriesExceptSession(client)
 }
