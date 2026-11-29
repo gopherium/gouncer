@@ -61,10 +61,11 @@ export function createAuthQueryClient(defaultOptions?: DefaultOptions): QueryCli
 		if (accountId === undefined) {
 			return
 		}
-		if (lastAccountId !== undefined && accountId !== lastAccountId) {
+		const previousAccountId = lastAccountId
+		lastAccountId = accountId
+		if (previousAccountId !== undefined && accountId !== previousAccountId) {
 			dropQueriesExceptSession(queryClient)
 		}
-		lastAccountId = accountId
 	}
 
 	return queryClient

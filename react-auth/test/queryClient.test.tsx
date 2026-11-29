@@ -30,6 +30,12 @@ const lastAccountRows = ['row of the last account']
 /** otherAccountRows is what the list read answered for the other account. */
 const otherAccountRows = ['row of the other account']
 
+/** thirdAccount is an account whose id differs from the default one and the other one. */
+const thirdAccount: User = userWithRole('author')
+
+/** thirdAccountRows is what the list read answered for the third account. */
+const thirdAccountRows = ['row of the third account']
+
 /**
  * Builds a pending promise of rows with its resolve and reject.
  * @returns The pending promise of rows with its resolve and reject.
@@ -173,6 +179,25 @@ test('drops every other cached read when the session answers the first account a
 	client.setQueryData(listKey, otherAccountRows)
 
 	seedSession(client)
+
+	expect(client.getQueryData(listKey)).toBeUndefined()
+})
+
+test('drops every other cached read when a different account follows a session written during the drop', () => {
+	const client = createAuthQueryClient()
+	seedSession(client)
+	client.setQueryData(listKey, lastAccountRows)
+	const unsubscribe = client.getQueryCache().subscribe((event) => {
+		if (event.type === 'removed') {
+			unsubscribe()
+			seedSession(client, thirdAccount)
+		}
+	})
+	seedSession(client, otherAccount)
+	expect(client.getQueryData(sessionQueryKey)).toEqual(thirdAccount)
+	client.setQueryData(listKey, thirdAccountRows)
+
+	seedSession(client, otherAccount)
 
 	expect(client.getQueryData(listKey)).toBeUndefined()
 })
