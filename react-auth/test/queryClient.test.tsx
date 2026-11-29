@@ -15,8 +15,8 @@ import { defaultUser, seedSession, userWithRole } from '../src/testing'
 /** otherAccount is an account whose id differs from the default one. */
 const otherAccount: User = userWithRole('editor')
 
-/** sameAccountChanged is the default account with a new name and role. */
-const sameAccountChanged: User = { ...defaultUser, name: 'Renamed Account', role: 'editor' }
+/** defaultUserWithNewNameAndRole is the default user with its id kept and a new name and role. */
+const defaultUserWithNewNameAndRole: User = { ...defaultUser, name: 'Renamed Account', role: 'editor' }
 
 /** sessionWithoutId is the default account with no id. */
 const sessionWithoutId = { ...defaultUser, id: undefined }
@@ -31,37 +31,37 @@ const lastAccountRows = ['row of the last account']
 const otherAccountRows = ['row of the other account']
 
 /**
- * Builds an answer the test settles by hand.
- * @returns The pending answer with its resolve and reject.
+ * Builds a pending promise of rows with its resolve and reject.
+ * @returns The pending promise of rows with its resolve and reject.
  */
-function heldAnswer() {
+function pendingRowsWithResolvers() {
 	let resolve: (rows: string[]) => void = () => {}
 	let reject: (error: Error) => void = () => {}
-	const promise = new Promise<string[]>((settle, fail) => {
-		resolve = settle
-		reject = fail
+	const promise = new Promise<string[]>((resolvePromise, rejectPromise) => {
+		resolve = resolvePromise
+		reject = rejectPromise
 	})
 	return { promise, resolve, reject }
 }
 
 /**
- * Saves a cache the test fills.
- * @param fill - Writes the reads to save.
- * @returns The saved cache.
+ * Builds the dehydrated state of a client the test fills.
+ * @param fillClient - Writes the queries to dehydrate into the source client.
+ * @returns The dehydrated state of the source client.
  */
-function savedCache(fill: (source: QueryClient) => void): DehydratedState {
-	const source = new QueryClient()
-	fill(source)
-	return dehydrate(source)
+function dehydratedState(fillClient: (sourceClient: QueryClient) => void): DehydratedState {
+	const sourceClient = new QueryClient()
+	fillClient(sourceClient)
+	return dehydrate(sourceClient)
 }
 
 /**
- * Saves the list read of the last account and then its session.
- * @param source - The client the saved cache comes from.
+ * Writes the list rows of the last account and then its session.
+ * @param sourceClient - The client the dehydrated state comes from.
  */
-function fillLastAccount(source: QueryClient) {
-	source.setQueryData(listKey, lastAccountRows)
-	seedSession(source)
+function seedLastAccountListAndSession(sourceClient: QueryClient) {
+	sourceClient.setQueryData(listKey, lastAccountRows)
+	seedSession(sourceClient)
 }
 
 test('drops the cached session when a query reports it gone', async () => {
@@ -161,7 +161,7 @@ test('keeps the cached reads when the same account answers with changed fields',
 	seedSession(client)
 	client.setQueryData(listKey, lastAccountRows)
 
-	seedSession(client, sameAccountChanged)
+	seedSession(client, defaultUserWithNewNameAndRole)
 
 	expect(client.getQueryData(listKey)).toEqual(lastAccountRows)
 })
@@ -180,27 +180,27 @@ test('drops every other cached read when the session answers the first account a
 test('drops the answer of a read the last account started once a different account answers', async () => {
 	const client = createAuthQueryClient({ queries: { retry: false } })
 	seedSession(client)
-	const held = heldAnswer()
-	const started = client.fetchQuery({ queryKey: listKey, queryFn: () => held.promise }).catch(() => undefined)
-	const lastAccountRead = client.getQueryCache().find({ queryKey: listKey })
+	const pendingRows = pendingRowsWithResolvers()
+	const listFetch = client.fetchQuery({ queryKey: listKey, queryFn: () => pendingRows.promise }).catch(() => undefined)
+	const lastAccountListQuery = client.getQueryCache().find({ queryKey: listKey })
 
 	seedSession(client, otherAccount)
-	held.resolve(lastAccountRows)
-	await started
+	pendingRows.resolve(lastAccountRows)
+	await listFetch
 
-	expect(lastAccountRead?.state.data).toBeUndefined()
+	expect(lastAccountListQuery?.state.data).toBeUndefined()
 	expect(client.getQueryData(listKey)).toBeUndefined()
 })
 
 test('keeps the next account signed in when a read the last account started then fails as unauthorized', async () => {
 	const client = createAuthQueryClient({ queries: { retry: false } })
 	seedSession(client)
-	const held = heldAnswer()
-	const started = client.fetchQuery({ queryKey: listKey, queryFn: () => held.promise }).catch(() => undefined)
+	const pendingRows = pendingRowsWithResolvers()
+	const listFetch = client.fetchQuery({ queryKey: listKey, queryFn: () => pendingRows.promise }).catch(() => undefined)
 
 	seedSession(client, otherAccount)
-	held.reject(new UnauthorizedError('session expired'))
-	await started
+	pendingRows.reject(new UnauthorizedError('session expired'))
+	await listFetch
 
 	expect(client.getQueryData(sessionQueryKey)).toEqual(otherAccount)
 })
@@ -208,7 +208,7 @@ test('keeps the next account signed in when a read the last account started then
 test('keeps the restored reads when the session is restored together with them', () => {
 	const client = createAuthQueryClient()
 
-	hydrate(client, savedCache(fillLastAccount))
+	hydrate(client, dehydratedState(seedLastAccountListAndSession))
 
 	expect(client.getQueryData(sessionQueryKey)).toEqual(defaultUser)
 	expect(client.getQueryData(listKey)).toEqual(lastAccountRows)
@@ -216,7 +216,7 @@ test('keeps the restored reads when the session is restored together with them',
 
 test('drops every other cached read when a different account answers after the session was restored', () => {
 	const client = createAuthQueryClient()
-	hydrate(client, savedCache(fillLastAccount))
+	hydrate(client, dehydratedState(seedLastAccountListAndSession))
 
 	seedSession(client, otherAccount)
 
@@ -229,17 +229,22 @@ test('drops every other cached read when a newer restored session answers a diff
 	seedSession(client)
 	client.setQueryData(listKey, lastAccountRows)
 	const sessionEntry = client.getQueryCache().find({ queryKey: sessionQueryKey })
-	const newerUpdate = (sessionEntry?.state.dataUpdatedAt ?? 0) + 1
-	const updatedActions: string[] = []
+	const newerUpdatedAt = (sessionEntry?.state.dataUpdatedAt ?? 0) + 1
+	const updatedEventActionTypes: string[] = []
 	client.getQueryCache().subscribe((event) => {
 		if (event.type === 'updated') {
-			updatedActions.push(event.action.type)
+			updatedEventActionTypes.push(event.action.type)
 		}
 	})
 
-	hydrate(client, savedCache((source) => source.setQueryData(sessionQueryKey, otherAccount, { updatedAt: newerUpdate })))
+	hydrate(
+		client,
+		dehydratedState((sourceClient) =>
+			sourceClient.setQueryData(sessionQueryKey, otherAccount, { updatedAt: newerUpdatedAt }),
+		),
+	)
 
-	expect(updatedActions).toEqual(['setState'])
+	expect(updatedEventActionTypes).toEqual(['setState'])
 	expect(client.getQueryCache().find({ queryKey: sessionQueryKey })).toBe(sessionEntry)
 	expect(sessionEntry?.state.data).toEqual(otherAccount)
 	expect(client.getQueryData(listKey)).toBeUndefined()
@@ -262,26 +267,26 @@ test('drops every other cached read when a different account follows a session g
 test('keeps the cached reads when a session entry the cache replaced is removed later', () => {
 	const client = createAuthQueryClient()
 	seedSession(client)
-	const [replacedEntry] = client.getQueryCache().getAll()
+	const [firstSessionEntry] = client.getQueryCache().getAll()
 	client.removeQueries({ queryKey: sessionQueryKey })
 	seedSession(client, otherAccount)
 	client.setQueryData(listKey, otherAccountRows)
 
-	client.getQueryCache().remove(replacedEntry)
+	client.getQueryCache().remove(firstSessionEntry)
 
-	expect(replacedEntry.state.data).toEqual(defaultUser)
+	expect(firstSessionEntry.state.data).toEqual(defaultUser)
 	expect(client.getQueryData(listKey)).toEqual(otherAccountRows)
 })
 
 test('keeps the cached reads when a session entry the cache no longer holds reports a change', () => {
 	const client = createAuthQueryClient()
 	seedSession(client)
-	const [replacedEntry] = client.getQueryCache().getAll()
+	const [firstSessionEntry] = client.getQueryCache().getAll()
 	client.removeQueries({ queryKey: sessionQueryKey })
 	seedSession(client, otherAccount)
 	client.setQueryData(listKey, otherAccountRows)
 
-	replacedEntry.invalidate()
+	firstSessionEntry.invalidate()
 
 	expect(client.getQueryData(listKey)).toEqual(otherAccountRows)
 	seedSession(client)
@@ -291,10 +296,12 @@ test('keeps the cached reads when a session entry the cache no longer holds repo
 test('drops every other cached read when a different account follows a restored session with no id', () => {
 	const client = createAuthQueryClient()
 	seedSession(client)
-	const newerUpdate = (client.getQueryState(sessionQueryKey)?.dataUpdatedAt ?? 0) + 1
+	const newerUpdatedAt = (client.getQueryState(sessionQueryKey)?.dataUpdatedAt ?? 0) + 1
 	hydrate(
 		client,
-		savedCache((source) => source.setQueryData(sessionQueryKey, sessionWithoutId, { updatedAt: newerUpdate })),
+		dehydratedState((sourceClient) =>
+			sourceClient.setQueryData(sessionQueryKey, sessionWithoutId, { updatedAt: newerUpdatedAt }),
+		),
 	)
 	client.setQueryData(listKey, lastAccountRows)
 

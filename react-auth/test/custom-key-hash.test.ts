@@ -21,15 +21,15 @@ const listKey = ['things'] as const
 /** lastAccountRows is what the list read answered for the last account. */
 const lastAccountRows = ['row of the last account']
 
-/** keyUnderSessionKey is a read keyed by the session key and one more part. */
-const keyUnderSessionKey = ['session', 'devices'] as const
+/** keyWithSessionKeyPrefix is a query key that starts with the session key and has one more part. */
+const keyWithSessionKeyPrefix = ['session', 'devices'] as const
 
 /**
- * Hashes a key apart from the default hash.
+ * Returns the default hash of a key with a prefix in front.
  * @param queryKey - The key to hash.
- * @returns The default hash under a prefix.
+ * @returns The default hash with a prefix in front.
  */
-function prefixedKeyHash(queryKey: QueryKey): string {
+function keyHashWithPrefix(queryKey: QueryKey): string {
 	return `prefixed:${hashKey(queryKey)}`
 }
 
@@ -38,7 +38,7 @@ function prefixedKeyHash(queryKey: QueryKey): string {
  * @returns The query client.
  */
 function clientWithOwnKeyHash(): QueryClient {
-	return createAuthQueryClient({ queries: { queryKeyHashFn: prefixedKeyHash, retry: false } })
+	return createAuthQueryClient({ queries: { queryKeyHashFn: keyHashWithPrefix, retry: false } })
 }
 
 test('files the session under the custom key hash', () => {
@@ -47,7 +47,7 @@ test('files the session under the custom key hash', () => {
 	seedSession(client)
 
 	expect(client.getQueryCache().find({ queryKey: sessionQueryKey })?.queryHash).toBe(
-		prefixedKeyHash(sessionQueryKey),
+		keyHashWithPrefix(sessionQueryKey),
 	)
 })
 
@@ -65,11 +65,11 @@ test('drops every other cached read when a different account answers on a client
 test('drops a read whose key only starts with the session key when a different account answers', () => {
 	const client = clientWithOwnKeyHash()
 	seedSession(client)
-	client.setQueryData(keyUnderSessionKey, lastAccountRows)
+	client.setQueryData(keyWithSessionKeyPrefix, lastAccountRows)
 
 	seedSession(client, otherAccount)
 
-	expect(client.getQueryData(keyUnderSessionKey)).toBeUndefined()
+	expect(client.getQueryData(keyWithSessionKeyPrefix)).toBeUndefined()
 	expect(client.getQueryData(sessionQueryKey)).toEqual(otherAccount)
 })
 
