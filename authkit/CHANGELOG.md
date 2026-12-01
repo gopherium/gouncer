@@ -7,7 +7,7 @@ minor releases may contain breaking changes.
 
 Releases of this module are tagged `authkit/vX.Y.Z`.
 
-## [Unreleased]
+## [0.25.0] - 2026-12-01
 
 ### Added
 
@@ -24,7 +24,7 @@ Releases of this module are tagged `authkit/vX.Y.Z`.
 
 ### Fixed
 
-- `CrossOriginGuard` logs the path percent-encoded and writes the method, host, origin and fetch site as printable ASCII, so a refused write cannot put a control character in the log.
+- `CrossOriginGuard` logs the path percent-encoded and writes the method, host, origin and fetch site as printable ASCII, so a rejected write cannot put a control character in the log.
 
 ## [0.24.0] - 2026-10-25
 
