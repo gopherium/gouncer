@@ -73,7 +73,7 @@ interface ListProps extends UsersPageProps {
 	/** Opens Change role on the accounts, given the trigger it opened from. */
 	openRole: (accounts: Account[], trigger: Trigger) => void
 	/** Whether a write reloads the list. */
-	refreshing: boolean
+	isRefreshing: boolean
 }
 
 /** The accounts the list holds before the first read answers. */
@@ -127,7 +127,7 @@ function UsersEmpty({ isNarrowed, onAdd }: Pick<UsersPageProps, 'onAdd'> & { isN
  * @param props - The account query, the actions, the reader, what opens Change role and what the app hands the page.
  * @returns The list, opening Change role from a name or a phone tap on an account the reader may change.
  */
-function UsersList({ users, actions, reader, openRole, refreshing, ...props }: ListProps) {
+function UsersList({ users, actions, reader, openRole, isRefreshing, ...props }: ListProps) {
 	const { list } = props
 	const accounts = users.data ?? NO_ACCOUNTS
 	const showAvatars = props.showAvatars ?? true
@@ -137,29 +137,29 @@ function UsersList({ users, actions, reader, openRole, refreshing, ...props }: L
 		() => usersFields(accounts, { roleLabels, showAvatars, columns, phone: list.phone }),
 		[accounts, roleLabels, showAvatars, columns, list.phone],
 	)
-	const shown = filterSortAndPaginate(accounts, list.view, fields)
-	const sizing = list.view.perPage === undefined && props.sizesFailed !== true
-	const changeable = (account: Account) => mayChangeRole(reader, account)
-	const tapped = (id: string) => {
-		const account = accounts.find((held) => held.id === id) as Account
-		if (changeable(account)) {
+	const accountsPage = filterSortAndPaginate(accounts, list.view, fields)
+	const isPageSizeUnknown = list.view.perPage === undefined && props.sizesFailed !== true
+	const mayReaderChangeRole = (account: Account) => mayChangeRole(reader, account)
+	const openRoleOnTap = (id: string) => {
+		const account = accounts.find((candidate) => candidate.id === id) as Account
+		if (mayReaderChangeRole(account)) {
 			openRole([account], 'row')
 		}
 	}
 	return (
 		<DataViews<Account>
-			data={shown.data}
-			paginationInfo={shown.paginationInfo}
+			data={accountsPage.data}
+			paginationInfo={accountsPage.paginationInfo}
 			fields={fields}
 			view={list.view}
 			onChangeView={list.onChangeView}
 			defaultLayouts={list.defaultLayouts}
 			selection={list.selection}
-			onChangeSelection={openOnTap(list, tapped)}
-			isItemClickable={changeable}
+			onChangeSelection={openOnTap(list, openRoleOnTap)}
+			isItemClickable={mayReaderChangeRole}
 			onClickItem={(account) => openRole([account], focusedTrigger())}
 			actions={actions}
-			isLoading={users.isPending || sizing || refreshing}
+			isLoading={users.isPending || isPageSizeUnknown || isRefreshing}
 			searchLabel={__('Search users…', DOMAIN)}
 			config={props.pageSizes === undefined ? undefined : { perPageSizes: props.pageSizes }}
 			empty={<UsersEmpty isNarrowed={viewNarrows(list.view)} onAdd={props.onAdd} />}
@@ -176,19 +176,19 @@ export function UsersPage(props: UsersPageProps) {
 	const users = useQuery({ queryKey: usersQueryKey, queryFn: ({ signal }) => fetchUsers(signal) })
 	const reader = useSession().data ?? null
 	const client = useQueryClient()
-	const { run, region, refreshing } = useListRun('users', props.list.onChangeSelection)
+	const { run, region: listRef, refreshing: isRefreshing } = useListRun('users', props.list.onChangeSelection)
 	const reload = useCallback(() => client.invalidateQueries({ queryKey: usersQueryKey }), [client])
-	const switches = useBulkRun<Account>(run, reload)
-	const write = useDialogRun<Account>(run, reload)
-	const focusBack = useFocusBack(users.isFetching, region)
-	const [opened, setOpened] = useState<OpenedRole>()
-	const openRole = useCallback((accounts: Account[], trigger: Trigger) => setOpened({ accounts, trigger }), [])
-	const [resending, setResending] = useState<OpenedResend>()
-	const openResend = useCallback((account: Account, trigger: Trigger) => setResending({ account, trigger }), [])
+	const bulkRun = useBulkRun<Account>(run, reload)
+	const dialogRun = useDialogRun<Account>(run, reload)
+	const focusBack = useFocusBack(users.isFetching, listRef)
+	const [changeRoleTarget, setChangeRoleTarget] = useState<OpenedRole>()
+	const openRole = useCallback((accounts: Account[], trigger: Trigger) => setChangeRoleTarget({ accounts, trigger }), [])
+	const [resendTarget, setResendTarget] = useState<OpenedResend>()
+	const openResend = useCallback((account: Account, trigger: Trigger) => setResendTarget({ account, trigger }), [])
 	const errorMessages = props.errorMessages ?? NO_MESSAGES
 	const roleLabels = props.roleLabels ?? NO_LABELS
-	const actions = useUsersActions({ reader, switches, errorMessages, openRole, openResend })
-	const grantable = reader?.grantable ?? NO_ROLES
+	const actions = useUsersActions({ reader, switches: bulkRun, errorMessages, openRole, openResend })
+	const grantableRoles = reader?.grantable ?? NO_ROLES
 	const title = _x('Users', 'admin section', DOMAIN)
 	return (
 		<Page
@@ -199,7 +199,7 @@ export function UsersPage(props: UsersPageProps) {
 			tabs={props.tabs}
 			isList
 			listLabel={title}
-			listRef={region}
+			listRef={listRef}
 		>
 			{users.isError ? (
 				<ErrorNotice>{__('Users could not be loaded.', DOMAIN)}</ErrorNotice>
@@ -209,25 +209,25 @@ export function UsersPage(props: UsersPageProps) {
 					actions={actions}
 					reader={reader}
 					openRole={openRole}
-					refreshing={refreshing}
+					isRefreshing={isRefreshing}
 					{...props}
 				/>
 			)}
 			<OpenRoleDialog
-				opened={opened}
+				opened={changeRoleTarget}
 				held={users.data ?? NO_ACCOUNTS}
-				tools={{ grantable, roleLabels, errorMessages, write }}
-				onClose={() => setOpened(undefined)}
+				tools={{ grantable: grantableRoles, roleLabels, errorMessages, write: dialogRun }}
+				onClose={() => setChangeRoleTarget(undefined)}
 				onClearSelection={() => props.list.onChangeSelection([])}
 				onBack={focusBack}
 			/>
-			{resending === undefined ? null : (
+			{resendTarget === undefined ? null : (
 				<ResendDialog
-					account={resending.account}
+					account={resendTarget.account}
 					errorMessages={errorMessages}
 					onClose={() => {
-						setResending(undefined)
-						focusBack(resending.account.id, resending.trigger)
+						setResendTarget(undefined)
+						focusBack(resendTarget.account.id, resendTarget.trigger)
 					}}
 				/>
 			)}
