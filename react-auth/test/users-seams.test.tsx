@@ -3,9 +3,8 @@
 import { buttonClasses, setViewport } from '@gopherium/godmin/testing'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { ButtonLink } from '@wordpress/ui'
 import { useState } from 'react'
-import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { configureAuthTransport, resetAuthTransport } from '../src/transport'
 import { RoleSelect, roleLabelOf } from '../src/wpds/users'
@@ -35,52 +34,52 @@ class CodedError extends Error {
 	}
 }
 
-function buttonLinkClasses() {
-	const { container, unmount } = render(
-		<ButtonLink variant="solid" size="compact" href="/probe">
-			Probe
-		</ButtonLink>,
-	)
-	const classes = [...(container.firstElementChild as Element).classList]
-	unmount()
-	return classes
+/**
+ * Returns the classes a compact outline neutral button has and a default sized one lacks.
+ * @returns The size classes.
+ */
+function compactClasses() {
+	const defaultSize = buttonClasses('outline', undefined, 'neutral')
+	return buttonClasses('outline', 'compact', 'neutral').filter((name) => !defaultSize.includes(name))
 }
 
-test("draws the Add User words in the app's link element as WordPress's compact solid ButtonLink", async () => {
-	const look = buttonLinkClasses()
-	renderUsers({ addLink: <a href="/users/new" /> })
+test('draws Add, named Add user, as an outline, neutral, compact button in the page header', async () => {
+	renderUsers({ onAdd: () => {} })
 
-	const add = await screen.findByRole('link', { name: 'Add User' })
-	expect(add).toHaveAttribute('href', '/users/new')
-	expect([...add.classList]).toEqual(look)
-	expect(look).toEqual(expect.arrayContaining(buttonClasses('solid', 'compact').slice(-3)))
-	expect(add.closest('header')).not.toBeNull()
+	const add = await screen.findByRole('button', { name: 'Add user' })
+	expect(add).toHaveTextContent(/^Add$/)
+	expect([...add.classList]).toEqual(expect.arrayContaining(buttonClasses('outline', 'compact', 'neutral')))
+	expect(add.closest('.godmin-page__header')).not.toBeNull()
 })
 
-test("repeats the Add User link at its default size in an empty list", async () => {
+test('runs the press handler the app hands when the reader presses Add', async () => {
+	const addUser = vi.fn()
+	renderUsers({ onAdd: addUser })
+
+	await userEvent.click(await screen.findByRole('button', { name: 'Add user' }))
+	expect(addUser).toHaveBeenCalledTimes(1)
+})
+
+test('repeats Add, named Add user, at its default size in an empty list, with the same press', async () => {
 	holding([])
-	renderUsers({ addLink: <a href="/users/new" /> })
+	const addUser = vi.fn()
+	renderUsers({ onAdd: addUser })
 
 	const heading = await screen.findByRole('heading', { level: 2, name: 'No users yet' })
-	const add = within(heading.closest('.godmin-empty') as HTMLElement).getByRole('link', { name: 'Add User' })
-	expect(add).toHaveAttribute('href', '/users/new')
-	expect(add).not.toHaveClass(...buttonClasses('solid', 'compact').slice(-1))
+	const add = within(heading.closest('.godmin-empty') as HTMLElement).getByRole('button', { name: 'Add user' })
+	expect(add).toHaveTextContent(/^Add$/)
+	expect([...add.classList]).toEqual(expect.arrayContaining(buttonClasses('outline', undefined, 'neutral')))
+	expect(compactClasses().length).toBeGreaterThan(0)
+	expect(add).not.toHaveClass(...compactClasses())
+	await userEvent.click(add)
+	expect(addUser).toHaveBeenCalledTimes(1)
 })
 
-test('tells the design system the Add User button is a link, so it keeps link semantics', async () => {
-	const warned = vi.spyOn(console, 'error').mockImplementation(() => {})
-	onTestFinished(() => warned.mockRestore())
-	renderUsers({ addLink: <a href="/users/new" /> })
-
-	await screen.findByRole('link', { name: 'Add User' })
-	expect(warned.mock.calls.flat().join(' ')).not.toContain('nativeButton')
-})
-
-test('draws no header button when the app hands no link', async () => {
+test('draws no Add button when the app hands no press handler', async () => {
 	renderUsers()
 
 	await screen.findByRole('heading', { name: 'Users' })
-	expect(screen.queryByRole('link', { name: 'Add User' })).not.toBeInTheDocument()
+	expect(screen.queryByRole('button', { name: 'Add user' })).not.toBeInTheDocument()
 })
 
 test('draws the tabs the app hands under the header', async () => {
