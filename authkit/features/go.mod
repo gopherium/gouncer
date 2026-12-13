@@ -1,6 +1,6 @@
 module github.com/gopherium/gouncer/authkit/features
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/cucumber/godog v0.16.0
