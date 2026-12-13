@@ -204,7 +204,7 @@ export function UsersPage(props: UsersPageProps) {
 				)
 			}
 			tabs={props.tabs}
-			list
+			isList
 			listLabel={title}
 			listRef={region}
 		>

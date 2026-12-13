@@ -500,7 +500,7 @@ test('puts the focus back on the name Change role opened from, once the list rea
 	await toast('Role changed for "Ada Lovelace".')
 	await waitFor(() => expect(document.querySelector('.dataviews-view-table')).toHaveAttribute('inert'))
 	await closed()
-	expect(screen.getByRole('region', { name: 'Users' })).toHaveFocus()
+	expect(screen.getByRole('group', { name: 'Users' })).toHaveFocus()
 	reread()
 	await waitFor(() => expect(document.querySelector('.dataviews-view-table')).not.toHaveAttribute('inert'))
 	await waitFor(async () => expect(await nameButton('Ada Lovelace')).toHaveFocus())
@@ -580,7 +580,7 @@ test('keeps the focus in the list once a role change took the row out of the fil
 	await toast('Role changed for "Ada Lovelace".')
 	await waitFor(() => {
 		expect(screen.queryByRole('button', { name: 'Ada Lovelace' })).not.toBeInTheDocument()
-		expect(screen.getByRole('region', { name: 'Users' })).toContainElement(document.activeElement as HTMLElement)
+		expect(screen.getByRole('group', { name: 'Users' })).toContainElement(document.activeElement as HTMLElement)
 	})
 })
 
@@ -595,5 +595,5 @@ test('puts the focus on the list once a change opened from the bulk bar ends', a
 	await send()
 
 	await toast('Changed roles.')
-	await waitFor(() => expect(screen.getByRole('region', { name: 'Users' })).toHaveFocus())
+	await waitFor(() => expect(screen.getByRole('group', { name: 'Users' })).toHaveFocus())
 })
