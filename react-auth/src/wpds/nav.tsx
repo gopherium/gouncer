@@ -11,10 +11,12 @@ export const usersMenuItem: {
 	label: string
 	to: string
 	icon: ReactElement<ComponentProps<'svg'>>
+	group: 'manage'
 } = {
 	get label() {
 		return _x('Users', 'admin section', DOMAIN)
 	},
 	to: '/users',
 	icon: people,
+	group: 'manage',
 }
