@@ -10,6 +10,12 @@ Releases are tagged `react-auth@X.Y.Z` and publish to npm from CI. The
 npm-style tag stays invisible to the Go toolchain, unlike a
 `react-auth/vX.Y.Z` tag naming the directory's stub module.
 
+## [Unreleased]
+
+### Changed
+
+- The optional `@gopherium/godmin` peer takes godmin 0.35 too: `>=0.33.0 <0.36.0`, where it was `>=0.33.0 <0.35.0`.
+
 ## [0.22.2] - 2026-11-29
 
 ### Fixed
