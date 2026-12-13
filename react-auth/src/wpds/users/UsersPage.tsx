@@ -176,7 +176,7 @@ export function UsersPage(props: UsersPageProps) {
 	const users = useQuery({ queryKey: usersQueryKey, queryFn: ({ signal }) => fetchUsers(signal) })
 	const reader = useSession().data ?? null
 	const client = useQueryClient()
-	const { run, region: listRef, refreshing: isRefreshing } = useListRun('users', props.list.onChangeSelection)
+	const { run, listRef, isRefreshing } = useListRun('users', props.list.onChangeSelection)
 	const reload = useCallback(() => client.invalidateQueries({ queryKey: usersQueryKey }), [client])
 	const bulkRun = useBulkRun<Account>(run, reload)
 	const dialogRun = useDialogRun<Account>(run, reload)
