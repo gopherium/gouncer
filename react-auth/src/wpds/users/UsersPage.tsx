@@ -31,11 +31,11 @@ import { DOMAIN } from '../../domain.js'
 import { useSession } from '../../session.js'
 import { mayChangeRole, useUsersActions } from './actions.js'
 import { OpenRoleDialog } from './ChangeRoleDialog.js'
-import type { OpenedRole } from './ChangeRoleDialog.js'
+import type { RoleDialogTarget } from './ChangeRoleDialog.js'
 import { usersFields } from './fields.js'
 import type { UsersColumn } from './fields.js'
 import { ResendDialog } from './ResendDialog.js'
-import type { OpenedResend } from './ResendDialog.js'
+import type { ResendDialogTarget } from './ResendDialog.js'
 import type { ErrorMessages, RoleLabels } from './words.js'
 
 /** What an app hands the users page: the view it holds, its settings and its own words, all as data. */
@@ -181,13 +181,13 @@ export function UsersPage(props: UsersPageProps) {
 	const bulkRun = useBulkRun<Account>(run, reload)
 	const dialogRun = useDialogRun<Account>(run, reload)
 	const focusBack = useFocusBack(users.isFetching, listRef)
-	const [changeRoleTarget, setChangeRoleTarget] = useState<OpenedRole>()
+	const [changeRoleTarget, setChangeRoleTarget] = useState<RoleDialogTarget>()
 	const openRole = useCallback((accounts: Account[], trigger: Trigger) => setChangeRoleTarget({ accounts, trigger }), [])
-	const [resendTarget, setResendTarget] = useState<OpenedResend>()
+	const [resendTarget, setResendTarget] = useState<ResendDialogTarget>()
 	const openResend = useCallback((account: Account, trigger: Trigger) => setResendTarget({ account, trigger }), [])
 	const errorMessages = props.errorMessages ?? NO_MESSAGES
 	const roleLabels = props.roleLabels ?? NO_LABELS
-	const actions = useUsersActions({ reader, switches: bulkRun, errorMessages, openRole, openResend })
+	const actions = useUsersActions({ reader, bulkRun, errorMessages, openRole, openResend })
 	const grantableRoles = reader?.grantable ?? NO_ROLES
 	const title = _x('Users', 'admin section', DOMAIN)
 	return (
@@ -214,9 +214,9 @@ export function UsersPage(props: UsersPageProps) {
 				/>
 			)}
 			<OpenRoleDialog
-				opened={changeRoleTarget}
-				held={users.data ?? NO_ACCOUNTS}
-				tools={{ grantable: grantableRoles, roleLabels, errorMessages, write: dialogRun }}
+				target={changeRoleTarget}
+				listedAccounts={users.data ?? NO_ACCOUNTS}
+				tools={{ grantableRoles, roleLabels, errorMessages, dialogRun }}
 				onClose={() => setChangeRoleTarget(undefined)}
 				onClearSelection={() => props.list.onChangeSelection([])}
 				onBack={focusBack}
