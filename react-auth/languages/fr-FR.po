@@ -48,7 +48,12 @@ msgstr[2] "%s comptes activés."
 msgid "Activation link"
 msgstr "Lien d’activation"
 
-msgid "Add User"
+#, fuzzy
+msgid "Add"
+msgstr "Ajouter"
+
+#, fuzzy
+msgid "Add user"
 msgstr "Ajouter un compte"
 
 msgid "Avatar"
@@ -105,6 +110,10 @@ msgstr "Terminé"
 
 msgid "Double-check your email address before continuing."
 msgstr "Vérifiez bien cette adresse e-mail avant de continuer."
+
+#, fuzzy
+msgid "Edit profile"
+msgstr "Modifier le profil"
 
 msgid "Email"
 msgstr "E-mail"

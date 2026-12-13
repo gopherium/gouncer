@@ -24,6 +24,7 @@ const oursFuzzy = [
 	'This name is too long.',
 	'This password is too long.',
 	'The account could not be created, please try again.',
+	'Edit profile',
 ]
 
 const oursFuzzyInTheList: [context: string, msgid: string][] = [
@@ -33,6 +34,8 @@ const oursFuzzyInTheList: [context: string, msgid: string][] = [
 	['', '%s user could not be enabled.'],
 	['', '%s user disabled.'],
 	['', '%s user enabled.'],
+	['', 'Add'],
+	['', 'Add user'],
 	['', 'Change role'],
 	['', 'Change role to…'],
 	['', 'Changed roles.'],
@@ -61,7 +64,6 @@ const oursFuzzyInTheList: [context: string, msgid: string][] = [
 ]
 
 const wordpressReviewedInTheList: [context: string, msgid: string][] = [
-	['', 'Add User'],
 	['', 'Avatar'],
 	['', 'Cancel'],
 	['', 'Email'],
@@ -80,7 +82,6 @@ const wordpressReviewedInTheList: [context: string, msgid: string][] = [
 ]
 
 const frenchWordpressReviewed: [context: string, msgid: string][] = [
-	['', 'Add User'],
 	['', 'Avatar'],
 	['', 'Cancel'],
 	['', 'Caps lock is on.'],
@@ -258,8 +259,24 @@ test('takes Comptes in French as WordPress names users', async () => {
 	const held = await catalogFor('fr-FR')
 
 	expect(held?.['admin section\u0004Users']).toEqual(['Comptes'])
-	expect(held?.['Add User']).toEqual(['Ajouter un compte'])
+	expect(held?.['Add user']).toEqual(['Ajouter un compte'])
 	expect(held?.['No users yet']).toEqual(['Aucun compte pour l’instant'])
+})
+
+test('carries the Spanish and French of Add, Add user and Edit profile', async () => {
+	const spanish = await catalogFor('es-ES')
+	const french = await catalogFor('fr-FR')
+
+	expect([spanish?.['Add'], spanish?.['Add user'], spanish?.['Edit profile']]).toEqual([
+		['Añadir'],
+		['Añadir usuario'],
+		['Editar perfil'],
+	])
+	expect([french?.['Add'], french?.['Add user'], french?.['Edit profile']]).toEqual([
+		['Ajouter'],
+		['Ajouter un compte'],
+		['Modifier le profil'],
+	])
 })
 
 test('reads the users list failure the way both admins already say it in Spanish', async () => {
