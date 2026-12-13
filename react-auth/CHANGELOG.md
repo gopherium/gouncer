@@ -10,6 +10,24 @@ Releases are tagged `react-auth@X.Y.Z` and publish to npm from CI. The
 npm-style tag stays invisible to the Go toolchain, unlike a
 `react-auth/vX.Y.Z` tag naming the directory's stub module.
 
+## [Unreleased]
+
+### Added
+
+- `/wpds/account` with `AccountMenuItems`, the rows of the Account menu in godmin's bar: Edit profile, disabled, then Log out, which signs out at once and shows a failure in a toast.
+- `useLogout` takes `onLogoutFailure`, which runs when the session fails to end, also once its caller unmounted.
+- The session user carries an optional `avatar`, the address of the reader's picture, which may be `null`.
+
+### Changed
+
+- **Breaking.** `UsersPage` takes `onAdd`, a press handler, in place of `addLink`. Add is an outline, neutral, compact button named "Add user", and the empty list repeats it at its default size.
+- `UsersPage` passes godmin's `isList`, so its list is a group named Users.
+- `usersMenuItem` sits in the Manage group of godmin's menu.
+
+### Removed
+
+- The "Add User" string, since the title of the create screen belongs to the app.
+
 ## [0.23.0] - 2026-12-25
 
 ### Changed
