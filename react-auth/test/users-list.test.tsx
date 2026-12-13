@@ -69,12 +69,12 @@ test('draws the accounts inside a list group named Users, out to the canvas edge
 	expect(within(listGroup).getByRole('searchbox', { name: 'Search users…' })).toBeInTheDocument()
 })
 
-test('says the list is empty, with no add button, when no account exists and the app hands no add link', async () => {
+test('says the list is empty, with no add button, when no account exists and the app hands no onAdd', async () => {
 	holding([])
 	renderUsers()
 
 	const heading = await screen.findByRole('heading', { level: 2, name: 'No users yet' })
-	expect(within(heading.closest('.godmin-empty') as HTMLElement).queryByRole('link')).not.toBeInTheDocument()
+	expect(within(heading.closest('.godmin-empty') as HTMLElement).queryByRole('button')).not.toBeInTheDocument()
 })
 
 test('says nobody matched when a search finds no account', async () => {
