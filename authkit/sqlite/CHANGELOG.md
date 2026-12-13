@@ -12,7 +12,7 @@ Releases of this module are tagged `authkit/sqlite/vX.Y.Z`.
 
 ### Changed
 
-- The module needs Go 1.27.4.
+- The module needs Go 1.27.5.
 
 ## [0.3.0] - 2026-10-18
 

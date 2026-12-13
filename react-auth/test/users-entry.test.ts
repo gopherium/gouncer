@@ -17,7 +17,7 @@ const manifest = JSON.parse(readFileSync(resolve('package.json'), 'utf8')) as {
 }
 
 const listPeers: [name: string, window: string][] = [
-	['@gopherium/godmin', '>=0.33.0 <0.35.0'],
+	['@gopherium/godmin', '>=0.33.0 <0.36.0'],
 	['@gopherium/gottext', '>=0.8.0 <0.9.0'],
 	['@wordpress/components', '>=44.0.0 <45.0.0'],
 	['@wordpress/dataviews', '>=22.0.0 <23.0.0'],
