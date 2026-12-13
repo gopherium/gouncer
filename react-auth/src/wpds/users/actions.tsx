@@ -19,7 +19,7 @@ export interface ActionTools {
 	/** The signed-in account, none while nobody is signed in. */
 	reader: User | null
 	/** Runs an Enable or a Disable over the picked accounts, reads the list again and shows one toast. */
-	switches: BulkRun<Account>
+	bulkRun: BulkRun<Account>
 	/** The words the app gives the error codes only it answers. */
 	errorMessages: ErrorMessages
 	/** Opens Change role on the accounts, given the trigger it opened from. */
@@ -54,14 +54,14 @@ export function mayChangeRole(reader: User | null, account: Account): boolean {
  * @returns Change role, Resend invitation, Enable and Disable, in the order the bulk bar draws them, none signed out.
  */
 export function useUsersActions(tools: ActionTools): Action<Account>[] {
-	const { reader, switches, errorMessages, openRole, openResend } = tools
+	const { reader, bulkRun, errorMessages, openRole, openResend } = tools
 	return useMemo(() => {
 		if (reader === null) {
 			return []
 		}
-		const grantable = reader.grantable ?? []
-		const switchAccounts = (accounts: Account[], disabled: boolean) =>
-			switches(accounts, (account) => setUserDisabled(account.id, disabled), switchWords(disabled, errorMessages))
+		const grantableRoles = reader.grantable ?? []
+		const switchAccounts = (accounts: Account[], isDisabling: boolean) =>
+			bulkRun(accounts, (account) => setUserDisabled(account.id, isDisabling), switchWords(isDisabling, errorMessages))
 		const actions: Action<Account>[] = [
 			{
 				id: 'change-role',
@@ -83,7 +83,7 @@ export function useUsersActions(tools: ActionTools): Action<Account>[] {
 				icon: check,
 				isPrimary: true,
 				supportsBulk: true,
-				isEligible: (account) => mayEdit(reader, account) && account.disabled && grantable.includes(account.role),
+				isEligible: (account) => mayEdit(reader, account) && account.disabled && grantableRoles.includes(account.role),
 				callback: (accounts) => switchAccounts(accounts, false),
 			},
 			{
@@ -96,5 +96,5 @@ export function useUsersActions(tools: ActionTools): Action<Account>[] {
 			},
 		]
 		return actions
-	}, [reader, switches, errorMessages, openRole, openResend])
+	}, [reader, bulkRun, errorMessages, openRole, openResend])
 }
