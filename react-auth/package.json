@@ -28,6 +28,10 @@
       "types": "./dist/wpds/index.d.ts",
       "default": "./dist/wpds/index.js"
     },
+    "./wpds/account": {
+      "types": "./dist/wpds/account/index.d.ts",
+      "default": "./dist/wpds/account/index.js"
+    },
     "./wpds/users": {
       "types": "./dist/wpds/users/index.d.ts",
       "default": "./dist/wpds/users/index.js"

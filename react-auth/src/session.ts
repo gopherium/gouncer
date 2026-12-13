@@ -11,6 +11,9 @@ import type { User } from './api.js'
  */
 export const sessionQueryKey = ['session'] as const
 
+/** The react-query key every logout runs under. */
+export const logoutMutationKey = ['logout'] as const
+
 /** sessionQueryHash is the default hash of the session key. */
 const sessionQueryHash = hashKey(sessionQueryKey)
 
@@ -44,12 +47,15 @@ export function useSession() {
 
 /**
  * Ends the current session and drops every cached read of the signed-out account.
+ * @param onLogoutFailure - Runs when the session fails to end.
  * @returns The logout mutation.
  */
-export function useLogout() {
+export function useLogout(onLogoutFailure?: () => void) {
 	const queryClient = useQueryClient()
 	return useMutation({
+		mutationKey: logoutMutationKey,
 		mutationFn: logout,
+		onError: onLogoutFailure,
 		onSuccess: async () => {
 			await queryClient.cancelQueries()
 			queryClient.setQueryData(sessionQueryKey, null)
