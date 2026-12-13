@@ -36,7 +36,10 @@ msgstr[1] ""
 msgid "Activation link"
 msgstr ""
 
-msgid "Add User"
+msgid "Add"
+msgstr ""
+
+msgid "Add user"
 msgstr ""
 
 msgid "Avatar"
@@ -87,6 +90,9 @@ msgid "Done"
 msgstr ""
 
 msgid "Double-check your email address before continuing."
+msgstr ""
+
+msgid "Edit profile"
 msgstr ""
 
 msgid "Email"
