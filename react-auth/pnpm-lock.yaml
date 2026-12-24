@@ -106,6 +106,9 @@ importers:
       jsdom:
         specifier: ^31.3.0
         version: 31.3.0
+      moment:
+        specifier: 2.31.0
+        version: 2.31.0
       msw:
         specifier: ^3.0.3
         version: 3.0.3(@types/node@26.1.1)(graphql@16.14.2)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.1.6(@types/node@26.1.1)(yaml@2.9.0))

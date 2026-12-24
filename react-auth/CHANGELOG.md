@@ -16,7 +16,7 @@ npm-style tag stays invisible to the Go toolchain, unlike a
 
 - **Breaking.** The `@wordpress` peers move to the packages of 16 December: components 45.2.1, dataviews 22.3.1, icons 21.2.1, theme 5.2.1 and ui 0.29.1. `@wordpress/i18n` starts at 7.4.1 and `@wordpress/date` at 6.4.1, as those packages ask.
 - **Breaking.** `/wpds/users` moves to godmin 0.36: the optional `@gopherium/godmin` peer is `>=0.36.0 <0.37.0`, where it was `>=0.33.0 <0.36.0`. The "Upgrading from godmin" parts of godmin's `docs/build-and-versioning.md` list what else an app changes.
-- **Breaking.** `/wpds/users` needs `moment` 2.31.0 or a later 2.x next to `@wordpress/date`, since godmin's dates entry imports it from 0.35 on.
+- **Breaking.** `/wpds/users` needs the new optional `moment` peer, `>=2.31.0 <3.0.0`, next to `@wordpress/date`, since godmin's dates entry imports it from 0.35 on.
 - **Breaking.** To translate godmin's words on the Users page, an app loads `defaultDomainCatalogFor` into `DEFAULT_TEXT_DOMAIN`, where it loaded `listChromeCatalogFor` into `LIST_CHROME_DOMAIN`, their names before godmin 0.35.
 - **Breaking.** ui 0.29 translates the "(Required)" mark of `PasswordField` together with its label, so an app with a `default` catalogue of its own translates "%s (Required)" where it translated "Required".
 - The optional `@testing-library/jest-dom` peer takes 8 too: `^6.9.1 || ^7.0.0 || ^8.0.0`, where it was `^6.9.1 || ^7.0.0`. Release 8 is the first whose types fit vitest 5.

@@ -67,6 +67,7 @@
     "@wordpress/icons": ">=21.2.1 <22.0.0",
     "@wordpress/theme": ">=5.2.1 <6.0.0",
     "@wordpress/ui": ">=0.29.1 <0.30.0",
+    "moment": ">=2.31.0 <3.0.0",
     "msw": "^3.0.0",
     "react": "^19.2.7",
     "vitest": "^5.0.4"
@@ -100,6 +101,9 @@
       "optional": true
     },
     "@wordpress/ui": {
+      "optional": true
+    },
+    "moment": {
       "optional": true
     },
     "msw": {
@@ -139,6 +143,7 @@
     "gettext-extractor": "4.0.6",
     "gettext-parser": "9.1.1",
     "jsdom": "^31.3.0",
+    "moment": "2.31.0",
     "msw": "^3.0.3",
     "oxlint": "^1.71.0",
     "react": "^19.2.7",

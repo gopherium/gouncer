@@ -22,6 +22,7 @@ const listPeers: [name: string, window: string][] = [
 	['@wordpress/components', '>=45.2.1 <46.0.0'],
 	['@wordpress/dataviews', '>=22.3.1 <23.0.0'],
 	['@wordpress/date', '>=6.4.1 <7.0.0'],
+	['moment', '>=2.31.0 <3.0.0'],
 ]
 
 function sourceFiles(directory: string): string[] {
