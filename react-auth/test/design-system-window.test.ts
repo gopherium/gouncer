@@ -13,10 +13,10 @@ const numeric = { numeric: true }
 const designSystemPeers = ['@wordpress/i18n', '@wordpress/icons', '@wordpress/theme', '@wordpress/ui']
 
 test('declares the design system window this build is tested against', () => {
-	expect(manifest.peerDependencies['@wordpress/ui']).toBe('>=0.26.0 <0.27.0')
-	expect(manifest.peerDependencies['@wordpress/theme']).toBe('>=4.0.0 <5.0.0')
-	expect(manifest.peerDependencies['@wordpress/i18n']).toBe('>=7.1.0 <8.0.0')
-	expect(manifest.peerDependencies['@wordpress/icons']).toBe('>=20.0.0 <21.0.0')
+	expect(manifest.peerDependencies['@wordpress/ui']).toBe('>=0.29.1 <0.30.0')
+	expect(manifest.peerDependencies['@wordpress/theme']).toBe('>=5.2.1 <6.0.0')
+	expect(manifest.peerDependencies['@wordpress/i18n']).toBe('>=7.4.1 <8.0.0')
+	expect(manifest.peerDependencies['@wordpress/icons']).toBe('>=21.2.1 <22.0.0')
 })
 
 test.each(designSystemPeers)('pins %s inside its peer window', (name) => {

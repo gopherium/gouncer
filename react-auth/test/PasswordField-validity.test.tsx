@@ -232,7 +232,7 @@ test('holds the form back while the field is invalid, then lets it go once the m
 	expect(screen.queryByText(empty)).toBeNull()
 })
 
-test("holds the form back while a required field is empty, with the browser's own words under it", async () => {
+test("holds the form back while a required field is empty, the browser's words shown on a press of Send", async () => {
 	const onSend = vi.fn()
 	render(<Form required onSend={onSend} />)
 	expect(form().checkValidity()).toBe(true)
@@ -240,10 +240,15 @@ test("holds the form back while a required field is empty, with the browser's ow
 	fireEvent.change(passwordField(), { target: { value: '' } })
 	await leave(passwordField())
 
-	expect(form().checkValidity()).toBe(false)
-	expect(describedBy(passwordField()).at(-1)).toHaveTextContent(passwordField().validationMessage)
+	const browserMessage = passwordField().validationMessage
+	expect(browserMessage).not.toBe('')
+	expect(screen.queryByText(browserMessage)).toBeNull()
+
 	await userEvent.click(screen.getByRole('button', { name: 'Send' }))
+
 	expect(onSend).not.toHaveBeenCalled()
+	expect(describedBy(passwordField()).at(-1)).toHaveTextContent(browserMessage)
+	expect(form().checkValidity()).toBe(false)
 })
 
 test('puts the message under the meter and the Caps Lock line, never between the field and its meter', async () => {
