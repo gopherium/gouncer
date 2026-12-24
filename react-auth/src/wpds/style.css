@@ -40,11 +40,6 @@
 	cursor: pointer;
 }
 
-.gopherium-login__nav button:hover,
-.gopherium-login__nav button:focus-visible {
-	text-decoration-color: currentColor;
-}
-
 .gopherium-login__links {
 	width: 100%;
 	margin: 3em 0 2em;
