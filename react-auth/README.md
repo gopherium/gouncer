@@ -125,12 +125,18 @@ const password = usePasswordField({ length: 24, userInputs: [name, email] })
 
 `required` and `customValidity` take the shapes `@wordpress/ui`'s
 `ValidatedInputControl` takes. `required` adds "(Required)" to the
-label. A message shows under the field and its meter, in red with the
-warning icon, once the field is left, an `invalid` event fires or the
-form's `reportValidity()` runs. While it is `invalid` the field has
-`aria-invalid` and the browser holds the form back. When the app sets
-a message after a send, it calls the form's `reportValidity()` in an
-effect that runs after that render, so the message shows at once.
+label, through the message "%s (Required)" of `@wordpress/ui` in the
+`default` domain, which godmin's catalogue translates. A message shows
+under the field and its meter, in red with the warning icon, once the
+field is left, an `invalid` event fires or the form's
+`reportValidity()` runs. If the person empties a required field the
+first time they are in it, leaving it shows no message. The message
+shows when they try to send the form. The browser holds the form back
+while a required field is empty or `customValidity` is `invalid`. Only
+an `invalid` `customValidity` gives the field `aria-invalid`. When the
+app sets a message after a send, it calls the form's
+`reportValidity()` in an effect that runs after that render, so the
+message shows at once.
 
 An Add User form leaves `required` out, as WordPress's Add User shows
 no "(required)" by the password it always generates. It catches an
@@ -197,15 +203,16 @@ const list = useListView<View>(usersListDefaults({ perPage: settings?.pageSize }
   development, proxy `/api` to your backend so the `__Host-` session
   cookie is first-party.
 - `/wpds` needs the `@wordpress/ui` and `@wordpress/icons` peers.
-- `/wpds/users` also needs `@gopherium/godmin` 0.33, 0.34 or 0.35,
-  `@gopherium/gottext`, `@wordpress/dataviews`, `@wordpress/components`
-  and `@wordpress/date`, and godmin's `Toaster` above the page, whose
-  toasts show each name whole. The app loads the DataViews and
+- `/wpds/users` also needs `@gopherium/godmin` 0.36,
+  `@gopherium/gottext`, `@wordpress/dataviews`, `@wordpress/components`,
+  `@wordpress/date` and `moment` 2.31.0 or a later 2.x, which godmin's
+  dates entry imports. It needs godmin's `Toaster` above the page too,
+  whose toasts show each name whole. The app loads the DataViews and
   components stylesheets, and `@gopherium/react-auth/wpds/style.css`,
   which clips a long email under the name and sizes `RoleSelect` on a
   phone. To translate the words of a search that finds nobody and the
-  Close icon of a dialog, it also loads godmin's `listChromeCatalogFor`
-  into `LIST_CHROME_DOMAIN`.
+  Close icon of a dialog, it also loads the catalogue godmin's
+  `defaultDomainCatalogFor` returns into `DEFAULT_TEXT_DOMAIN`.
 - `/testing` loads by `import` only. `installTestEnvironment` puts
   Node's `File` and `FormData` on the global, so under jsdom
   `new FormData(form)`, which a React form action calls, and

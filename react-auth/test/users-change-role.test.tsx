@@ -419,7 +419,7 @@ test('keeps the tick of one account a refused change from the bulk bar was for, 
 	await userEvent.click((await dialog()).getByRole('button', { name: 'Cancel' }))
 	await closed()
 
-	expect((await rowOf('Ada Lovelace')).getByRole('checkbox', { name: 'Ada Lovelace' })).toBeChecked()
+	expect((await rowOf('Ada Lovelace')).getByRole('checkbox', { name: 'Select Ada Lovelace' })).toBeChecked()
 })
 
 test('opens Change role from a click on the name of an account the reader may change', async () => {

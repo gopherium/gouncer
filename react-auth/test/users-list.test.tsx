@@ -35,6 +35,11 @@ const clippedLine = {
 	whiteSpace: 'nowrap',
 }
 
+async function statusBadgeClasses(name: string, status: string): Promise<string[]> {
+	const badgeLabelElement = (await rowOf(name)).getByText(status)
+	return [...(badgeLabelElement.parentElement as HTMLElement).classList]
+}
+
 async function viewOptions() {
 	await screen.findByRole('table')
 	await userEvent.click(screen.getByRole('button', { name: 'View options' }))
@@ -109,9 +114,9 @@ test('draws each status with its own badge, a disabled account in the outline on
 	holding([signedIn, barred, accountOf('fd', 'Maria Perez', { confirmed: false })])
 	renderUsers()
 
-	expect([...(await rowOf('Ana Lopez')).getByText('Disabled').classList]).toEqual(badgeClasses('none'))
-	expect([...(await rowOf(signedIn.name)).getByText('Active').classList]).toEqual(badgeClasses('stable'))
-	expect([...(await rowOf('Maria Perez')).getByText('Invited').classList]).toEqual(badgeClasses('informational'))
+	expect(await statusBadgeClasses('Ana Lopez', 'Disabled')).toEqual(badgeClasses('none'))
+	expect(await statusBadgeClasses(signedIn.name, 'Active')).toEqual(badgeClasses('stable'))
+	expect(await statusBadgeClasses('Maria Perez', 'Invited')).toEqual(badgeClasses('informational'))
 })
 
 test('reads the role every account holds by the label the app gives it', async () => {

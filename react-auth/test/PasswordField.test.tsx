@@ -8,7 +8,7 @@ import { beforeEach, expect, test, vi } from 'vitest'
 
 import { PasswordField, usePasswordField } from '../src/wpds'
 import type { Meter } from '../src/wpds/strength'
-import { withStylesheet } from './stylesheet'
+import { setCustomProperties, withStylesheet, wordpressUiStylesheetText } from './stylesheet'
 
 const meter = vi.hoisted(() => ({ load: vi.fn() }))
 
@@ -18,6 +18,12 @@ vi.mock('../src/wpds/strength', async (importOriginal) => ({
 }))
 
 const generated24 = /^[A-Za-z0-9!@#$%^&*()]{24}$/
+
+const checkboxHeightProperty = '--_wp-ui-checkbox-control-checkbox-height'
+
+const labelLineHeightProperty = '--_wp-ui-checkbox-control-label-line-height'
+
+const wpdsCheckboxHeight = '16px'
 
 beforeEach(() => {
 	meter.load.mockReset()
@@ -101,9 +107,9 @@ function textSizes() {
 	return texts.map((text) => getComputedStyle(text).fontSize)
 }
 
-function checkboxLine() {
+function checkboxLabelLineHeight() {
 	const checkbox = document.querySelector('.gopherium-setup__checkbox') as HTMLElement
-	return getComputedStyle(checkbox).getPropertyValue('--_wp-ui-checkbox-control-label-line-height').trim()
+	return getComputedStyle(checkbox).getPropertyValue(labelLineHeightProperty).trim()
 }
 
 function meterBox() {
@@ -140,6 +146,8 @@ test('stacks each label above its field as a godmin form field does, with labelP
 })
 
 test("sizes the meter and Caps Lock line at the body text as WordPress's meter, with labelPosition top", async () => {
+	const bodySize = '17px'
+	setCustomProperties({ [checkboxHeightProperty]: wpdsCheckboxHeight, '--wpds-typography-font-size-md': bodySize })
 	withStylesheet()
 	await withWeakPassword(
 		<>
@@ -149,18 +157,29 @@ test("sizes the meter and Caps Lock line at the body text as WordPress's meter, 
 	)
 
 	const formSize = getComputedStyle(screen.getByLabelText('Email')).fontSize
-	const body = 'var(--wpds-typography-font-size-md)'
-	expect({ sizes: textSizes(), line: checkboxLine() }).toEqual({ sizes: [body, body, formSize], line: '' })
+	expect(formSize).not.toBe(bodySize)
+	expect({ sizes: textSizes(), labelLineHeight: checkboxLabelLineHeight() }).toEqual({
+		sizes: [bodySize, bodySize, formSize],
+		labelLineHeight: '',
+	})
 })
 
 test("sizes the meter, Caps Lock line and weak password tick at the installer's 14px by default", async () => {
+	setCustomProperties({ [checkboxHeightProperty]: wpdsCheckboxHeight })
 	withStylesheet()
 	await withWeakPassword(<Field />)
 
-	expect({ sizes: textSizes(), line: checkboxLine() }).toEqual({
+	expect({ sizes: textSizes(), labelLineHeight: checkboxLabelLineHeight() }).toEqual({
 		sizes: ['14px', '14px', '14px'],
-		line: expect.stringContaining('14px'),
+		labelLineHeight: expect.stringContaining('14px'),
 	})
+})
+
+test('names the checkbox height and the label line height as the WPDS checkbox itself does', () => {
+	const checkboxStyles = wordpressUiStylesheetText('form/checkbox-control/style.module.css')
+
+	expect(checkboxStyles).toContain(`${checkboxHeightProperty}: ${wpdsCheckboxHeight};`)
+	expect(checkboxStyles).toContain(`line-height: var(${labelLineHeightProperty});`)
 })
 
 test("hides an empty password's meter as WordPress's screen reader text, still read out, until it rates", async () => {
@@ -231,6 +250,8 @@ test.each([
 )
 
 test("puts a help line under the meter at the WPDS description gap, where the installer keeps WordPress's 4px", () => {
+	const descriptionGap = '9px'
+	setCustomProperties({ '--wpds-dimension-gap-sm': descriptionGap })
 	withStylesheet()
 	render(
 		<>
@@ -241,7 +262,7 @@ test("puts a help line under the meter at the WPDS description gap, where the in
 		</>,
 	)
 
-	expect(getComputedStyle(screen.getByText('Store it somewhere safe.')).marginTop).toBe('var(--wpds-dimension-gap-sm)')
+	expect(getComputedStyle(screen.getByText('Store it somewhere safe.')).marginTop).toBe(descriptionGap)
 	expect(getComputedStyle(screen.getByText('Keep it where only you can read it.')).marginTop).toBe('4px')
 })
 

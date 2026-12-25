@@ -10,6 +10,26 @@ Releases are tagged `react-auth@X.Y.Z` and publish to npm from CI. The
 npm-style tag stays invisible to the Go toolchain, unlike a
 `react-auth/vX.Y.Z` tag naming the directory's stub module.
 
+## [Unreleased]
+
+### Changed
+
+- **Breaking.** The `@wordpress` peers move to the packages of 16 December: components 45.2.1, dataviews 22.3.1, icons 21.2.1, theme 5.2.1 and ui 0.29.1. `@wordpress/i18n` starts at 7.4.1 and `@wordpress/date` at 6.4.1, as those packages ask.
+- **Breaking.** `/wpds/users` moves to godmin 0.36: the optional `@gopherium/godmin` peer is `>=0.36.0 <0.37.0`, where it was `>=0.33.0 <0.36.0`. The "Upgrading from godmin" parts of godmin's `docs/build-and-versioning.md` list what else an app changes.
+- **Breaking.** `/wpds/users` needs the new optional `moment` peer, `>=2.31.0 <3.0.0`, next to `@wordpress/date`, since godmin's dates entry imports it from 0.35 on.
+- **Breaking.** To translate godmin's words on the Users page, an app loads `defaultDomainCatalogFor` into `DEFAULT_TEXT_DOMAIN`, where it loaded `listChromeCatalogFor` into `LIST_CHROME_DOMAIN`, their names before godmin 0.35.
+- **Breaking.** ui 0.29 translates the "(Required)" mark of `PasswordField` together with its label, so an app with a `default` catalogue of its own translates "%s (Required)" where it translated "Required".
+- The optional `@testing-library/jest-dom` peer takes 8 too: `^6.9.1 || ^7.0.0 || ^8.0.0`, where it was `^6.9.1 || ^7.0.0`. Release 8 is the first whose types fit vitest 5.
+- A required `PasswordField` the person empties the first time they are in it shows its message when they try to send the form, no longer when they leave it, as the fields of ui 0.27 do.
+- The checkbox of a row in the users list is named "Select" and the account's name, such as "Select Maria Perez", where it was the name alone, as DataViews 22.2 names it.
+- The checkbox of a row that takes no bulk action, such as the reader's own, looks turned off and takes no focus, where it looked like any other, as DataViews 22.2 draws it.
+- On a phone a screen reader hears the email of each account in the users list too, as DataViews 22.3 reads it out.
+- The words of a status badge in the users list sit in an element inside the badge, where the badge held them itself, as ui 0.28 draws it.
+- The tooltip of an email in the users list has the colours of the page and a line round it, where it was always dark, as ui 0.29 draws it.
+- A selected row of the users list has a grey tint, where it had one of the brand colour, as DataViews 22.2 draws it.
+- The underline of "Lost your password?" takes the colour of its text, where it was grey, as ui 0.29 draws it.
+- Read only fields have a paler border, as ui 0.27 draws them: "Activation link" in Resend invitation, and Name and Your Email while `SetupAccountStep` sends.
+
 ## [0.22.3] - 2026-12-13
 
 ### Changed
