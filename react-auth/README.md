@@ -20,8 +20,8 @@ Session authentication for React apps backed by gouncer's authkit.
   any form that sets a password. Import
   `@gopherium/react-auth/wpds/style.css` alongside it.
 - `@gopherium/react-auth/wpds/account` holds `AccountMenuItems`, the
-  rows of the Account menu in godmin's bar. It is its own entry, so the
-  sign in screens never need godmin.
+  Log out row of the Account menu in godmin's bar. It is its own entry,
+  so the sign in screens never need godmin.
 - `@gopherium/react-auth/wpds/users` is the Users page on WordPress
   DataViews: `UsersPage`, `usersListDefaults`, the view it opens on as
   data for godmin's `useListView`, `RoleSelect`, the role menu with the
@@ -65,10 +65,9 @@ setup wizard, keep `AuthGate` in place while it reads again.
 
 ## Account menu
 
-`AccountMenuItems` draws two rows for the `menu` of godmin's
-`Frame.Bar` `account`: Edit profile, disabled until a profile screen
-exists, then Log out. The session user carries `avatar`, the address
-of the reader's picture, which may be `null`.
+`AccountMenuItems` draws Log out, the one row it gives the `menu` of
+godmin's `Frame.Bar` `account`. The session user carries `avatar`, the
+address of the reader's picture, which may be `null`.
 
 ```tsx
 const user = useSession().data

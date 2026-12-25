@@ -14,7 +14,7 @@ npm-style tag stays invisible to the Go toolchain, unlike a
 
 ### Added
 
-- `/wpds/account` with `AccountMenuItems`, the rows of the Account menu in godmin's bar: Edit profile, disabled, then Log out, which signs out at once and shows a failure in a toast.
+- `/wpds/account` with `AccountMenuItems`, the Log out row of the Account menu in godmin's bar, which signs out at once and shows a failure in a toast.
 - `useLogout` takes `onLogoutFailure`, which runs when the session fails to end, also once its caller unmounted.
 - The session user carries an optional `avatar`, the address of the reader's picture, which may be `null`.
 

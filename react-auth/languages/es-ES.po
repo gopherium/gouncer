@@ -112,10 +112,6 @@ msgstr "Hecho"
 msgid "Double-check your email address before continuing."
 msgstr "Comprueba bien tu dirección de correo electrónico antes de continuar."
 
-#, fuzzy
-msgid "Edit profile"
-msgstr "Editar perfil"
-
 msgid "Email"
 msgstr "Correo electrónico"
 

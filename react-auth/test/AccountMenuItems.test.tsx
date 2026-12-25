@@ -19,7 +19,7 @@ import { AccountMenuItems } from '../src/wpds/account'
 const manifest = JSON.parse(readFileSync(resolve('package.json'), 'utf8')) as { exports: Record<string, unknown> }
 
 /**
- * Renders the Account rows in a menu a button named Account opens, as godmin's bar draws them.
+ * Renders the Log out row in a menu a button named Account opens, as godmin's bar draws it.
  * @returns The query client holding the session.
  */
 function renderAccountMenu() {
@@ -56,7 +56,7 @@ async function waitForMenuClose() {
 	await waitFor(() => expect(screen.queryByRole('menuitem')).not.toBeInTheDocument())
 }
 
-test('hands the Account menu rows out on their own entry, so the sign in screens never need godmin', () => {
+test('hands the Log out row out on its own entry, so the sign in screens never need godmin', () => {
 	const wpdsDirectory = resolve('src/wpds')
 	const godminImporters = readdirSync(wpdsDirectory, { withFileTypes: true })
 		.filter((entry) => entry.isFile())
@@ -71,20 +71,19 @@ test('hands the Account menu rows out on their own entry, so the sign in screens
 	expect(godminImporters).toEqual([])
 })
 
-test('draws Edit profile as a disabled row, then Log out', async () => {
+test('draws Log out as the one row of the Account menu', async () => {
 	renderAccountMenu()
 
 	const rows = await openAccountMenu()
-	expect(rows.map((row) => row.textContent)).toEqual(['Edit profile', 'Log out'])
-	expect(rows[0]).toHaveAttribute('aria-disabled', 'true')
-	expect(rows[1]).not.toHaveAttribute('aria-disabled', 'true')
+	expect(rows.map((row) => row.textContent)).toEqual(['Log out'])
+	expect(rows[0]).not.toHaveAttribute('aria-disabled', 'true')
 })
 
 test('signs out at once when Log out is pressed, and closes the menu', async () => {
 	server.use(logoutOk())
 	const client = renderAccountMenu()
 
-	await userEvent.click((await openAccountMenu())[1])
+	await userEvent.click((await openAccountMenu())[0])
 
 	await waitFor(() => expect(client.getQueryData(sessionQueryKey)).toBeNull())
 	await waitForMenuClose()
@@ -94,7 +93,7 @@ test('shows a failed log out in a toast once the menu has closed, and keeps the 
 	server.use(logoutFailure())
 	const client = renderAccountMenu()
 
-	await userEvent.click((await openAccountMenu())[1])
+	await userEvent.click((await openAccountMenu())[0])
 	await waitForMenuClose()
 
 	expect(await screen.findByText('Logout failed, please try again.', { selector: '.godmin-toast' })).toBeInTheDocument()
@@ -105,9 +104,9 @@ test('keeps Log out disabled in a menu opened again while the session is ending'
 	server.use(http.post('/api/auth/logout', () => new Promise(() => {})))
 	renderAccountMenu()
 
-	await userEvent.click((await openAccountMenu())[1])
+	await userEvent.click((await openAccountMenu())[0])
 	await waitForMenuClose()
 
 	const rows = await openAccountMenu()
-	expect(rows[1]).toHaveAttribute('aria-disabled', 'true')
+	expect(rows[0]).toHaveAttribute('aria-disabled', 'true')
 })

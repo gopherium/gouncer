@@ -92,9 +92,6 @@ msgstr ""
 msgid "Double-check your email address before continuing."
 msgstr ""
 
-msgid "Edit profile"
-msgstr ""
-
 msgid "Email"
 msgstr ""
 

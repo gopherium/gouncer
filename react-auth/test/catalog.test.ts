@@ -24,7 +24,6 @@ const oursFuzzy = [
 	'This name is too long.',
 	'This password is too long.',
 	'The account could not be created, please try again.',
-	'Edit profile',
 ]
 
 const oursFuzzyInTheList: [context: string, msgid: string][] = [
@@ -263,20 +262,12 @@ test('takes Comptes in French as WordPress names users', async () => {
 	expect(held?.['No users yet']).toEqual(['Aucun compte pour l’instant'])
 })
 
-test('carries the Spanish and French of Add, Add user and Edit profile', async () => {
-	const spanish = await catalogFor('es-ES')
-	const french = await catalogFor('fr-FR')
+test('carries the Spanish and French of Add and Add user', async () => {
+	const spanishCatalog = await catalogFor('es-ES')
+	const frenchCatalog = await catalogFor('fr-FR')
 
-	expect([spanish?.['Add'], spanish?.['Add user'], spanish?.['Edit profile']]).toEqual([
-		['Añadir'],
-		['Añadir usuario'],
-		['Editar perfil'],
-	])
-	expect([french?.['Add'], french?.['Add user'], french?.['Edit profile']]).toEqual([
-		['Ajouter'],
-		['Ajouter un compte'],
-		['Modifier le profil'],
-	])
+	expect([spanishCatalog?.['Add'], spanishCatalog?.['Add user']]).toEqual([['Añadir'], ['Añadir usuario']])
+	expect([frenchCatalog?.['Add'], frenchCatalog?.['Add user']]).toEqual([['Ajouter'], ['Ajouter un compte']])
 })
 
 test('reads the users list failure the way both admins already say it in Spanish', async () => {
