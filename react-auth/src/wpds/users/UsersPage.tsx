@@ -56,7 +56,7 @@ export interface UsersPageProps {
 	onAdd?: () => void
 	/** The tabs drawn under the header. */
 	tabs?: ReactNode
-	/** The level of the page title, 2 on a screen beside the sidebar. */
+	/** The page title's level in a frame with no bar or outside any frame, 1 when absent. */
 	headingLevel?: 1 | 2
 	/** The columns the app adds as data, after Role. */
 	columns?: readonly UsersColumn[]

@@ -192,7 +192,6 @@ const list = useListView<View>(usersListDefaults({ perPage: settings?.pageSize }
   sizesFailed={settingsFailed}
   roleLabels={{ admin: __('Administrator'), member: __('Member') }}
   onAdd={() => navigate({ to: '/users/new' })}
-  headingLevel={2}
 />
 ```
 
