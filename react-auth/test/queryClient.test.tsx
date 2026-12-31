@@ -4,13 +4,13 @@ import { QueryClient, QueryClientProvider, dehydrate, hydrate, useMutation } fro
 import type { DehydratedState } from '@tanstack/react-query'
 import { renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 import { UnauthorizedError } from '../src/api'
 import type { User } from '../src/api'
 import { createAuthQueryClient } from '../src/queryClient'
-import { sessionQueryKey } from '../src/session'
-import { defaultUser, seedSession, userWithRole } from '../src/testing'
+import { sessionQueryKey, useLogout } from '../src/session'
+import { defaultUser, logoutFailure, seedSession, server, userWithRole } from '../src/testing'
 
 /** otherAccount is an account whose id differs from the default one. */
 const otherAccount: User = userWithRole('editor')
@@ -117,6 +117,21 @@ test('drops the cached session when a mutation reports it gone', async () => {
 	await waitFor(() =>
 		expect(client.getQueryData(sessionQueryKey)).toBeNull(),
 	)
+})
+
+test("runs the client's own mutation error handler for a failed logout that got no callback", async () => {
+	server.use(logoutFailure())
+	const onError = vi.fn()
+	const client = createAuthQueryClient({ mutations: { onError } })
+	const wrapper = ({ children }: { children: ReactNode }) => (
+		<QueryClientProvider client={client}>{children}</QueryClientProvider>
+	)
+	const { result } = renderHook(() => useLogout(), { wrapper })
+
+	result.current.mutate()
+
+	await waitFor(() => expect(result.current.isError).toBe(true))
+	expect(onError).toHaveBeenCalledOnce()
 })
 
 test('drops every other cached read when the session answers a different account', () => {

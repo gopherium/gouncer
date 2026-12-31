@@ -56,7 +56,7 @@ export function useLogout(onLogoutFailure?: () => void) {
 		mutationKey: logoutMutationKey,
 		networkMode: 'always',
 		mutationFn: logout,
-		onError: onLogoutFailure,
+		...(onLogoutFailure && { onError: onLogoutFailure }),
 		onSuccess: async () => {
 			await queryClient.cancelQueries()
 			queryClient.setQueryData(sessionQueryKey, null)
