@@ -10,6 +10,10 @@ import { expect, onTestFinished, test } from 'vitest'
 
 const manifest = resolve('package.json')
 
+const coreEntry = resolve('src/index.ts')
+
+const signInEntry = resolve('src/wpds/index.ts')
+
 const usersEntry = resolve('src/wpds/users/index.ts')
 
 const stylesheet = resolve('src/wpds/style.css')
@@ -73,6 +77,15 @@ test('bundles none of the users list for an entry taking only RoleSelect and the
 	expect(taken).not.toContain('src/wpds/users/UsersPage.tsx')
 	expect(chunk.imports).not.toContain('@wordpress/dataviews')
 	expect(resolved.get(usersEntry)).toMatchObject({ packageJsonPath: manifest, moduleSideEffects: false })
+})
+
+test('bundles no godmin for an entry taking the core and the sign in screens', async () => {
+	const { chunk } = await bundle(
+		`export * from ${JSON.stringify(coreEntry)}\nexport * from ${JSON.stringify(signInEntry)}`,
+	)
+
+	expect(chunk.imports).toContain('@wordpress/ui')
+	expect(chunk.imports).not.toContain('@gopherium/godmin')
 })
 
 test('keeps a bare import of the stylesheet at its published path as a side effect', async () => {

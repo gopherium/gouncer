@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { readFileSync, readdirSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 
 import { Toaster } from '@gopherium/godmin'
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query'
@@ -56,19 +56,12 @@ async function waitForMenuClose() {
 	await waitFor(() => expect(screen.queryByRole('menuitem')).not.toBeInTheDocument())
 }
 
-test('hands the Log out row out on its own entry, so the sign in screens never need godmin', () => {
-	const wpdsDirectory = resolve('src/wpds')
-	const godminImporters = readdirSync(wpdsDirectory, { withFileTypes: true })
-		.filter((entry) => entry.isFile())
-		.filter((entry) => readFileSync(join(wpdsDirectory, entry.name), 'utf8').includes('@gopherium/godmin'))
-		.map((entry) => entry.name)
-
+test('hands the Log out row out on its own entry and not with the sign in screens', () => {
 	expect(manifest.exports['./wpds/account']).toEqual({
 		types: './dist/wpds/account/index.d.ts',
 		default: './dist/wpds/account/index.js',
 	})
 	expect(wpds).not.toHaveProperty('AccountMenuItems')
-	expect(godminImporters).toEqual([])
 })
 
 test('draws Log out as the one row of the Account menu', async () => {
