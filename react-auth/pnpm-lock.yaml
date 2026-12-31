@@ -20,8 +20,8 @@ importers:
         version: 4.4.1
     devDependencies:
       '@gopherium/godmin':
-        specifier: 0.36.0
-        version: 0.36.0(@tanstack/react-router@1.170.46(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@testing-library/react@16.3.2(@testing-library/dom@10.4.1)(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@wordpress/a11y@5.4.1)(@wordpress/compose@9.4.1(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@wordpress/dataviews@22.3.1(@emotion/is-prop-valid@1.4.0)(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@wordpress/date@6.4.1)(@wordpress/i18n@7.4.1)(@wordpress/icons@21.2.1(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@wordpress/is-shallow-equal@6.4.1)(@wordpress/style-runtime@0.18.1)(@wordpress/theme@5.2.1(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@wordpress/ui@0.29.1(@date-fns/tz@1.5.0)(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(moment@2.31.0)(react@19.2.8)(vitest@5.0.5)
+        specifier: 0.37.0
+        version: 0.37.0(@tanstack/react-router@1.170.46(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@testing-library/react@16.3.2(@testing-library/dom@10.4.1)(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@wordpress/a11y@5.4.1)(@wordpress/compose@9.4.1(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@wordpress/dataviews@22.3.1(@emotion/is-prop-valid@1.4.0)(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@wordpress/date@6.4.1)(@wordpress/i18n@7.4.1)(@wordpress/icons@21.2.1(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@wordpress/is-shallow-equal@6.4.1)(@wordpress/style-runtime@0.18.1)(@wordpress/theme@5.2.1(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@wordpress/ui@0.29.1(@date-fns/tz@1.5.0)(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(moment@2.31.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vitest@5.0.5)
       '@gopherium/gottext':
         specifier: 0.8.0
         version: 0.8.0(@wordpress/i18n@7.4.1)(gettext-extractor@4.0.6)(react@19.2.8)
@@ -327,8 +327,8 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@gopherium/godmin@0.36.0':
-    resolution: {integrity: sha512-P0egzhaOGnJcHgmLBnCZ3RkJ5v4848qWg2PT3RLrvPOcvq6LvyNyPxOWDFEck/h/5BMNGnj0DmD1QkZpGAb+kw==}
+  '@gopherium/godmin@0.37.0':
+    resolution: {integrity: sha512-GMDSirMu273WFgu8jZvpZxUt7YM31DEZrdNidJcKcyhRCOQL/AtMNm+JiVKBC3ijyNmPtxN1nRXG66RVb/5Anw==}
     peerDependencies:
       '@tanstack/react-router': ^1.170.44
       '@testing-library/react': ^16.3.2
@@ -345,6 +345,7 @@ packages:
       '@wordpress/ui': '>=0.29.1 <0.30.0'
       moment: '>=2.31.0 <3.0.0'
       react: ^19.2.8
+      react-dom: ^19.2.8
       stylelint: ^16 || ^17 || ^18
       vitest: ^4.1.10 || ^5.0.0
     peerDependenciesMeta:
@@ -2668,7 +2669,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@gopherium/godmin@0.36.0(@tanstack/react-router@1.170.46(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@testing-library/react@16.3.2(@testing-library/dom@10.4.1)(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@wordpress/a11y@5.4.1)(@wordpress/compose@9.4.1(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@wordpress/dataviews@22.3.1(@emotion/is-prop-valid@1.4.0)(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@wordpress/date@6.4.1)(@wordpress/i18n@7.4.1)(@wordpress/icons@21.2.1(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@wordpress/is-shallow-equal@6.4.1)(@wordpress/style-runtime@0.18.1)(@wordpress/theme@5.2.1(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@wordpress/ui@0.29.1(@date-fns/tz@1.5.0)(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(moment@2.31.0)(react@19.2.8)(vitest@5.0.5)':
+  '@gopherium/godmin@0.37.0(@tanstack/react-router@1.170.46(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@testing-library/react@16.3.2(@testing-library/dom@10.4.1)(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@wordpress/a11y@5.4.1)(@wordpress/compose@9.4.1(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@wordpress/dataviews@22.3.1(@emotion/is-prop-valid@1.4.0)(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@wordpress/date@6.4.1)(@wordpress/i18n@7.4.1)(@wordpress/icons@21.2.1(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@wordpress/is-shallow-equal@6.4.1)(@wordpress/style-runtime@0.18.1)(@wordpress/theme@5.2.1(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@wordpress/ui@0.29.1(@date-fns/tz@1.5.0)(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(moment@2.31.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vitest@5.0.5)':
     dependencies:
       '@wordpress/a11y': 5.4.1
       '@wordpress/compose': 9.4.1(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -2679,6 +2680,7 @@ snapshots:
       '@wordpress/theme': 5.2.1(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@wordpress/ui': 0.29.1(@date-fns/tz@1.5.0)(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       react: 19.2.8
+      react-dom: 19.2.8(react@19.2.8)
     optionalDependencies:
       '@tanstack/react-router': 1.170.46(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@testing-library/react': 16.3.2(@testing-library/dom@10.4.1)(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)

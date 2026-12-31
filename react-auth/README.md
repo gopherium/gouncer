@@ -236,7 +236,7 @@ const list = useListView<View>(usersListDefaults({ perPage: settings?.pageSize }
 - `/wpds` needs the `@wordpress/ui` and `@wordpress/icons` peers.
 - `/wpds/account` also needs `@gopherium/godmin`, in the window
   `/wpds/users` takes, and godmin's `Toaster` above the menu.
-- `/wpds/users` also needs `@gopherium/godmin` 0.36,
+- `/wpds/users` also needs `@gopherium/godmin` 0.37,
   `@gopherium/gottext`, `@wordpress/dataviews`, `@wordpress/components`,
   `@wordpress/date` and `moment` 2.31.0 or a later 2.x, which godmin's
   dates entry imports. It needs godmin's `Toaster` above the page too,

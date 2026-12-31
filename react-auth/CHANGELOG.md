@@ -20,6 +20,7 @@ npm-style tag stays invisible to the Go toolchain, unlike a
 
 ### Changed
 
+- **Breaking.** `/wpds/users` moves to godmin 0.37: the optional `@gopherium/godmin` peer is `>=0.37.0 <0.38.0`, where it was `>=0.36.0 <0.37.0`. The "Upgrading from godmin 0.36.0" part of godmin's `docs/build-and-versioning.md` lists what else an app changes.
 - **Breaking.** `UsersPage` takes `onAdd`, a press handler, in place of `addLink`. Add is an outline, neutral, compact button named "Add user", and the empty list repeats it at its default size.
 - The list of `UsersPage` is a group named Users, where it was a region, so a test that finds it by role looks for a group.
 - `usersMenuItem` sits in the Manage group of godmin's menu.

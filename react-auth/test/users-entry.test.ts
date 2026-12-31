@@ -17,7 +17,7 @@ const manifest = JSON.parse(readFileSync(resolve('package.json'), 'utf8')) as {
 }
 
 const listPeers: [name: string, window: string][] = [
-	['@gopherium/godmin', '>=0.36.0 <0.37.0'],
+	['@gopherium/godmin', '>=0.37.0 <0.38.0'],
 	['@gopherium/gottext', '>=0.8.0 <0.9.0'],
 	['@wordpress/components', '>=45.2.1 <46.0.0'],
 	['@wordpress/dataviews', '>=22.3.1 <23.0.0'],
@@ -55,8 +55,8 @@ test.each(listPeers)('declares %s as an optional peer on the window %s', (name, 
 	expect(manifest.devDependencies[name]).toMatch(/^\d+\.\d+\.\d+$/)
 })
 
-test('tests the list against godmin 0.36.0, the first minor its window takes', () => {
-	expect(manifest.devDependencies['@gopherium/godmin']).toBe('0.36.0')
+test('tests the list against godmin 0.37.0, the first minor its window takes', () => {
+	expect(manifest.devDependencies['@gopherium/godmin']).toBe('0.37.0')
 })
 
 test('keeps every source file free of a router, so the app holds the view', () => {
