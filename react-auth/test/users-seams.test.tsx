@@ -46,10 +46,10 @@ function compactClasses() {
 test('draws Add, named Add user, as an outline, neutral, compact button in the page header', async () => {
 	renderUsers({ onAdd: () => {} })
 
-	const add = await screen.findByRole('button', { name: 'Add user' })
-	expect(add).toHaveTextContent(/^Add$/)
-	expect([...add.classList]).toEqual(expect.arrayContaining(buttonClasses('outline', 'compact', 'neutral')))
-	expect(add.closest('.godmin-page__header')).not.toBeNull()
+	const addButton = await screen.findByRole('button', { name: 'Add user' })
+	expect(addButton).toHaveTextContent(/^Add$/)
+	expect([...addButton.classList]).toEqual(expect.arrayContaining(buttonClasses('outline', 'compact', 'neutral')))
+	expect(addButton.closest('.godmin-page__header')).not.toBeNull()
 })
 
 test('runs the press handler the app hands when the reader presses Add', async () => {
@@ -66,12 +66,12 @@ test('repeats Add, named Add user, at its default size in an empty list, with th
 	renderUsers({ onAdd: addUser })
 
 	const heading = await screen.findByRole('heading', { level: 2, name: 'No users yet' })
-	const add = within(heading.closest('.godmin-empty') as HTMLElement).getByRole('button', { name: 'Add user' })
-	expect(add).toHaveTextContent(/^Add$/)
-	expect([...add.classList]).toEqual(expect.arrayContaining(buttonClasses('outline', undefined, 'neutral')))
+	const addButton = within(heading.closest('.godmin-empty') as HTMLElement).getByRole('button', { name: 'Add user' })
+	expect(addButton).toHaveTextContent(/^Add$/)
+	expect([...addButton.classList]).toEqual(expect.arrayContaining(buttonClasses('outline', undefined, 'neutral')))
 	expect(compactClasses().length).toBeGreaterThan(0)
-	expect(add).not.toHaveClass(...compactClasses())
-	await userEvent.click(add)
+	expect(addButton).not.toHaveClass(...compactClasses())
+	await userEvent.click(addButton)
 	expect(addUser).toHaveBeenCalledTimes(1)
 })
 

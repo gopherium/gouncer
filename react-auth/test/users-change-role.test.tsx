@@ -480,9 +480,9 @@ test('puts the focus back on the actions menu Change role opened from once the r
 })
 
 test('puts the focus back on the name Change role opened from, once the list read the accounts again', async () => {
-	let reread: () => void = () => {}
-	const reading = new Promise<void>((done) => {
-		reread = done
+	let answerAccounts: () => void = () => {}
+	const accountsAnswer = new Promise<void>((resolve) => {
+		answerAccounts = resolve
 	})
 	writesRole()
 	renderUsers({ roleLabels })
@@ -491,7 +491,7 @@ test('puts the focus back on the name Change role opened from, once the list rea
 	await pick('Administrator')
 	server.use(
 		http.get('/api/users', async () => {
-			await reading
+			await accountsAnswer
 			return HttpResponse.json(heldAccounts())
 		}),
 	)
@@ -501,7 +501,7 @@ test('puts the focus back on the name Change role opened from, once the list rea
 	await waitFor(() => expect(document.querySelector('.dataviews-view-table')).toHaveAttribute('inert'))
 	await closed()
 	expect(screen.getByRole('group', { name: 'Users' })).toHaveFocus()
-	reread()
+	answerAccounts()
 	await waitFor(() => expect(document.querySelector('.dataviews-view-table')).not.toHaveAttribute('inert'))
 	await waitFor(async () => expect(await nameButton('Ada Lovelace')).toHaveFocus())
 })

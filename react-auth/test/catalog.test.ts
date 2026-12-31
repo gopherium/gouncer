@@ -256,11 +256,11 @@ test('keeps Rol in Spanish where WordPress says Perfil', async () => {
 })
 
 test('takes Comptes in French as WordPress names users', async () => {
-	const held = await catalogFor('fr-FR')
+	const frenchCatalog = await catalogFor('fr-FR')
 
-	expect(held?.['admin section\u0004Users']).toEqual(['Comptes'])
-	expect(held?.['Add user']).toEqual(['Ajouter un compte'])
-	expect(held?.['No users yet']).toEqual(['Aucun compte pour l’instant'])
+	expect(frenchCatalog?.['admin section\u0004Users']).toEqual(['Comptes'])
+	expect(frenchCatalog?.['Add user']).toEqual(['Ajouter un compte'])
+	expect(frenchCatalog?.['No users yet']).toEqual(['Aucun compte pour l’instant'])
 })
 
 test('carries the Spanish and French of Add and Add user', async () => {
