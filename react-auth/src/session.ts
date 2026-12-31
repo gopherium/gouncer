@@ -54,6 +54,7 @@ export function useLogout(onLogoutFailure?: () => void) {
 	const queryClient = useQueryClient()
 	return useMutation({
 		mutationKey: logoutMutationKey,
+		networkMode: 'always',
 		mutationFn: logout,
 		onError: onLogoutFailure,
 		onSuccess: async () => {

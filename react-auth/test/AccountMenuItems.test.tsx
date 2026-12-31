@@ -4,15 +4,15 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 import { Toaster } from '@gopherium/godmin'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Button, Menu } from '@wordpress/ui'
-import { http } from 'msw'
-import { expect, test } from 'vitest'
+import { HttpResponse, http } from 'msw'
+import { expect, onTestFinished, test } from 'vitest'
 
 import { sessionQueryKey } from '../src/session'
-import { logoutFailure, logoutOk, seedSession, server } from '../src/testing'
+import { defaultUser, logoutFailure, logoutOk, seedSession, server } from '../src/testing'
 import * as wpds from '../src/wpds'
 import { AccountMenuItems } from '../src/wpds/account'
 
@@ -97,7 +97,19 @@ test('shows a failed log out in a toast once the menu has closed, and keeps the 
 	await waitForMenuClose()
 
 	expect(await screen.findByText('Logout failed, please try again.', { selector: '.godmin-toast' })).toBeInTheDocument()
-	expect(client.getQueryData(sessionQueryKey)).not.toBeNull()
+	expect(client.getQueryData(sessionQueryKey)).toEqual(defaultUser)
+})
+
+test('shows a log out pressed while the browser is offline in a toast at once, and keeps the session', async () => {
+	server.use(http.post('/api/auth/logout', () => HttpResponse.error()))
+	onlineManager.setOnline(false)
+	onTestFinished(() => onlineManager.setOnline(true))
+	const client = renderAccountMenu()
+
+	await userEvent.click((await openAccountMenu())[0])
+
+	expect(await screen.findByText('Logout failed, please try again.', { selector: '.godmin-toast' })).toBeInTheDocument()
+	expect(client.getQueryData(sessionQueryKey)).toEqual(defaultUser)
 })
 
 test('keeps Log out disabled in a menu opened again while the session is ending', async () => {

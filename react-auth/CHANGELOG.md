@@ -23,6 +23,7 @@ npm-style tag stays invisible to the Go toolchain, unlike a
 - **Breaking.** `UsersPage` takes `onAdd`, a press handler, in place of `addLink`. Add is an outline, neutral, compact button named "Add user", and the empty list repeats it at its default size.
 - `UsersPage` passes godmin's `isList`, so its list is a group named Users.
 - `usersMenuItem` sits in the Manage group of godmin's menu.
+- A log out pressed while the browser is offline fails at once, where it waited for the connection.
 
 ### Removed
 
