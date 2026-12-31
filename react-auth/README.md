@@ -39,11 +39,15 @@ Session authentication for React apps backed by gouncer's authkit.
 ```tsx
 const client = createAuthQueryClient()
 
-<QueryClientProvider client={client}>
-  <AuthGate loginScreen={(onLogin) => <LoginScreen brand="MyApp" onLogin={onLogin} />}>
-    <App />
-  </AuthGate>
-</QueryClientProvider>
+function Root() {
+  return (
+    <QueryClientProvider client={client}>
+      <AuthGate loginScreen={(onLogin) => <LoginScreen brand="MyApp" onLogin={onLogin} />}>
+        <App />
+      </AuthGate>
+    </QueryClientProvider>
+  )
+}
 ```
 
 `createAuthQueryClient` keeps the id of the last account the session
@@ -72,11 +76,15 @@ is there only when your server sends it, and Account shows the
 reader's initials without it.
 
 ```tsx
-const user = useSession().data
+function AdminBar() {
+  const user = useSession().data
 
-<Frame.Bar
-  account={user ? { name: user.name, avatarUrl: user.avatar ?? undefined, menu: <AccountMenuItems /> } : undefined}
-/>
+  return (
+    <Frame.Bar
+      account={user ? { name: user.name, avatarUrl: user.avatar ?? undefined, menu: <AccountMenuItems /> } : undefined}
+    />
+  )
+}
 ```
 
 - Log out signs out at once. The menu closes on the press, so a
@@ -147,9 +155,11 @@ default `side` puts it beside the field. Send `password.value` once
 `password.ready` is true.
 
 ```tsx
-const password = usePasswordField({ length: 24, userInputs: [name, email] })
+function AddUserForm() {
+  const password = usePasswordField({ length: 24, userInputs: [name, email] })
 
-<PasswordField password={password} generateFirst labelPosition="top" readOnly={sending} />
+  return <PasswordField password={password} generateFirst labelPosition="top" readOnly={sending} />
+}
 ```
 
 `required` and `customValidity` take the shapes `@wordpress/ui`'s
@@ -187,15 +197,19 @@ every other list does, and hands the page the result and its own words
 as data. Its route keeps the view with `validateSearch: listSearch`.
 
 ```tsx
-const list = useListView<View>(usersListDefaults({ perPage: settings?.pageSize }))
+function UsersScreen() {
+  const list = useListView<View>(usersListDefaults({ perPage: settings?.pageSize }))
 
-<UsersPage
-  list={list}
-  pageSizes={settings?.pageSizes}
-  sizesFailed={settingsFailed}
-  roleLabels={{ admin: __('Administrator'), member: __('Member') }}
-  onAdd={() => navigate({ to: '/users/new' })}
-/>
+  return (
+    <UsersPage
+      list={list}
+      pageSizes={settings?.pageSizes}
+      sizesFailed={settingsFailed}
+      roleLabels={{ admin: __('Administrator'), member: __('Member') }}
+      onAdd={() => navigate({ to: '/users/new' })}
+    />
+  )
+}
 ```
 
 - `onAdd` draws Add, named "Add user" for a screen reader, as an
