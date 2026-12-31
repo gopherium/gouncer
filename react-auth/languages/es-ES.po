@@ -47,7 +47,6 @@ msgstr[2] "%s usuarios activados."
 msgid "Activation link"
 msgstr "Enlace de activación"
 
-#, fuzzy
 msgid "Add"
 msgstr "Añadir"
 

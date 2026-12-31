@@ -33,7 +33,6 @@ const oursFuzzyInTheList: [context: string, msgid: string][] = [
 	['', '%s user could not be enabled.'],
 	['', '%s user disabled.'],
 	['', '%s user enabled.'],
-	['', 'Add'],
 	['', 'Add user'],
 	['', 'Change role'],
 	['', 'Change role to…'],
@@ -63,6 +62,7 @@ const oursFuzzyInTheList: [context: string, msgid: string][] = [
 ]
 
 const wordpressReviewedInTheList: [context: string, msgid: string][] = [
+	['', 'Add'],
 	['', 'Avatar'],
 	['', 'Cancel'],
 	['', 'Email'],
@@ -81,6 +81,7 @@ const wordpressReviewedInTheList: [context: string, msgid: string][] = [
 ]
 
 const frenchWordpressReviewed: [context: string, msgid: string][] = [
+	['', 'Add'],
 	['', 'Avatar'],
 	['', 'Cancel'],
 	['', 'Caps lock is on.'],
