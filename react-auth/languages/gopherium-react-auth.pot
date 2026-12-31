@@ -36,7 +36,10 @@ msgstr[1] ""
 msgid "Activation link"
 msgstr ""
 
-msgid "Add User"
+msgid "Add"
+msgstr ""
+
+msgid "Add user"
 msgstr ""
 
 msgid "Avatar"

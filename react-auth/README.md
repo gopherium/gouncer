@@ -11,13 +11,17 @@ Session authentication for React apps backed by gouncer's authkit.
   text domain `DOMAIN`.
 - `@gopherium/react-auth/admin` is the user administration API client.
 - `@gopherium/react-auth/wpds` renders the WordPress Design System UI:
-  `LoginScreen` (brand prop), `AccountPanel`, `usersMenuItem`,
+  `LoginScreen` (brand prop), `AccountPanel`, `usersMenuItem`, the
+  Users row in the menu's Manage group,
   `SetupCodeStep`, which asks for the one-time setup code as Jenkins'
   "Unlock Jenkins" does, and `SetupAccountStep`, the account rows of
   WordPress's installer with its password strength meter, and
   `PasswordField` with `usePasswordField`, that step's password row for
   any form that sets a password. Import
   `@gopherium/react-auth/wpds/style.css` alongside it.
+- `@gopherium/react-auth/wpds/account` holds `AccountMenuItems`, the
+  Log out row of the Account menu in godmin's bar. It is its own entry,
+  so the sign in screens never need godmin.
 - `@gopherium/react-auth/wpds/users` is the Users page on WordPress
   DataViews: `UsersPage`, `usersListDefaults`, the view it opens on as
   data for godmin's `useListView`, `RoleSelect`, the role menu with the
@@ -35,11 +39,15 @@ Session authentication for React apps backed by gouncer's authkit.
 ```tsx
 const client = createAuthQueryClient()
 
-<QueryClientProvider client={client}>
-  <AuthGate loginScreen={(onLogin) => <LoginScreen brand="MyApp" onLogin={onLogin} />}>
-    <App />
-  </AuthGate>
-</QueryClientProvider>
+function Root() {
+  return (
+    <QueryClientProvider client={client}>
+      <AuthGate loginScreen={(onLogin) => <LoginScreen brand="MyApp" onLogin={onLogin} />}>
+        <App />
+      </AuthGate>
+    </QueryClientProvider>
+  )
+}
 ```
 
 `createAuthQueryClient` keeps the id of the last account the session
@@ -58,6 +66,35 @@ renders again, then turns pending. One that keeps its previous data as
 placeholder data shows the last account's answer until the next one
 lands. If a read must stay above the gate, such as the check for the
 setup wizard, keep `AuthGate` in place while it reads again.
+
+## Account menu
+
+`AccountMenuItems` draws Log out, the one row it gives the `menu` of
+godmin's `Frame.Bar` `account`. The session user carries an optional
+`avatar`, the address of the reader's picture, which may be `null`. It
+is there only when your server sends it, and Account shows the
+reader's initials without it.
+
+```tsx
+function AdminBar() {
+  const user = useSession().data
+
+  return (
+    <Frame.Bar
+      account={user ? { name: user.name, avatarUrl: user.avatar ?? undefined, menu: <AccountMenuItems /> } : undefined}
+    />
+  )
+}
+```
+
+- Log out signs out at once. The menu closes on the press, so a
+  failure shows "Logout failed, please try again." in a toast, through
+  godmin's `Toaster`.
+- Log out stays disabled while a logout runs, also in a menu opened
+  again.
+- An app's own log out control passes the same kind of callback to
+  `useLogout(onLogoutFailure)`. It runs also once the control unmounted,
+  and before the `mutations.onError` your query client has.
 
 ## Links under the form
 
@@ -118,9 +155,11 @@ default `side` puts it beside the field. Send `password.value` once
 `password.ready` is true.
 
 ```tsx
-const password = usePasswordField({ length: 24, userInputs: [name, email] })
+function AddUserForm() {
+  const password = usePasswordField({ length: 24, userInputs: [name, email] })
 
-<PasswordField password={password} generateFirst labelPosition="top" readOnly={sending} />
+  return <PasswordField password={password} generateFirst labelPosition="top" readOnly={sending} />
+}
 ```
 
 `required` and `customValidity` take the shapes `@wordpress/ui`'s
@@ -158,18 +197,25 @@ every other list does, and hands the page the result and its own words
 as data. Its route keeps the view with `validateSearch: listSearch`.
 
 ```tsx
-const list = useListView<View>(usersListDefaults({ perPage: settings?.pageSize }))
+function UsersScreen() {
+  const list = useListView<View>(usersListDefaults({ perPage: settings?.pageSize }))
 
-<UsersPage
-  list={list}
-  pageSizes={settings?.pageSizes}
-  sizesFailed={settingsFailed}
-  roleLabels={{ admin: __('Administrator'), member: __('Member') }}
-  addLink={<Link to="/users/new" />}
-  headingLevel={2}
-/>
+  return (
+    <UsersPage
+      list={list}
+      pageSizes={settings?.pageSizes}
+      sizesFailed={settingsFailed}
+      roleLabels={{ admin: __('Administrator'), member: __('Member') }}
+      onAdd={() => navigate({ to: '/users/new' })}
+    />
+  )
+}
 ```
 
+- `onAdd` draws Add, named "Add user" for a screen reader, as an
+  outline, neutral, compact button in the header, and at its default
+  size in the empty list. Pass a press that goes to your create screen.
+  No Add shows without it.
 - An app with no page size setting passes a fixed `perPage` to
   `usersListDefaults`. The list shows as loading until it has a page
   size or `sizesFailed`.
@@ -203,7 +249,9 @@ const list = useListView<View>(usersListDefaults({ perPage: settings?.pageSize }
   development, proxy `/api` to your backend so the `__Host-` session
   cookie is first-party.
 - `/wpds` needs the `@wordpress/ui` and `@wordpress/icons` peers.
-- `/wpds/users` also needs `@gopherium/godmin` 0.36,
+- `/wpds/account` also needs `@gopherium/godmin`, in the window
+  `/wpds/users` takes, and godmin's `Toaster` above the menu.
+- `/wpds/users` also needs `@gopherium/godmin` 0.37,
   `@gopherium/gottext`, `@wordpress/dataviews`, `@wordpress/components`,
   `@wordpress/date` and `moment` 2.31.0 or a later 2.x, which godmin's
   dates entry imports. It needs godmin's `Toaster` above the page too,

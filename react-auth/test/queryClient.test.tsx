@@ -4,13 +4,13 @@ import { QueryClient, QueryClientProvider, dehydrate, hydrate, useMutation } fro
 import type { DehydratedState } from '@tanstack/react-query'
 import { renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 import { UnauthorizedError } from '../src/api'
 import type { User } from '../src/api'
 import { createAuthQueryClient } from '../src/queryClient'
-import { sessionQueryKey } from '../src/session'
-import { defaultUser, seedSession, userWithRole } from '../src/testing'
+import { sessionQueryKey, useLogout } from '../src/session'
+import { defaultUser, logoutFailure, seedSession, server, userWithRole } from '../src/testing'
 
 /** otherAccount is an account whose id differs from the default one. */
 const otherAccount: User = userWithRole('editor')
@@ -70,6 +70,23 @@ function seedLastAccountListAndSession(sourceClient: QueryClient) {
 	seedSession(sourceClient)
 }
 
+/**
+ * Runs a logout the server fails and waits until it has failed.
+ * @param client - The query client the logout runs on.
+ * @param onLogoutFailure - The callback useLogout takes.
+ */
+async function failLogout(client: QueryClient, onLogoutFailure?: () => void) {
+	server.use(logoutFailure())
+	const wrapper = ({ children }: { children: ReactNode }) => (
+		<QueryClientProvider client={client}>{children}</QueryClientProvider>
+	)
+	const { result } = renderHook(() => useLogout(onLogoutFailure), { wrapper })
+
+	result.current.mutate()
+
+	await waitFor(() => expect(result.current.isError).toBe(true))
+}
+
 test('drops the cached session when a query reports it gone', async () => {
 	const client = createAuthQueryClient({ queries: { retry: false } })
 	seedSession(client)
@@ -117,6 +134,26 @@ test('drops the cached session when a mutation reports it gone', async () => {
 	await waitFor(() =>
 		expect(client.getQueryData(sessionQueryKey)).toBeNull(),
 	)
+})
+
+test("runs the client's own mutation error handler for a failed logout that got no callback", async () => {
+	const onError = vi.fn()
+
+	await failLogout(createAuthQueryClient({ mutations: { onError } }))
+
+	expect(onError).toHaveBeenCalledOnce()
+})
+
+test("runs the callback of a failed logout and then the client's own mutation error handler", async () => {
+	const onError = vi.fn()
+	const onLogoutFailure = vi.fn()
+
+	await failLogout(createAuthQueryClient({ mutations: { onError } }), onLogoutFailure)
+
+	expect(onLogoutFailure).toHaveBeenCalledOnce()
+	expect(onError).toHaveBeenCalledOnce()
+	expect(onError.mock.calls[0][0]).toBeInstanceOf(Error)
+	expect(onLogoutFailure).toHaveBeenCalledBefore(onError)
 })
 
 test('drops every other cached read when the session answers a different account', () => {

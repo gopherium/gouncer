@@ -9,6 +9,7 @@ import {
 	login,
 	logout,
 } from '../src/api'
+import type { User } from '../src/api'
 import {
 	HttpResponse,
 	http,
@@ -34,6 +35,20 @@ describe('fetchSession', () => {
 		server.use(sessionOk(ada))
 
 		await expect(fetchSession()).resolves.toEqual(ada)
+	})
+
+	it("returns the address of the user's picture", async () => {
+		const adaWithAvatar = { ...ada, avatar: 'https://example.com/avatar/ada-48.png' }
+		server.use(sessionOk(adaWithAvatar))
+
+		await expect(fetchSession()).resolves.toEqual(adaWithAvatar)
+	})
+
+	it('keeps a picture a server sends as null', async () => {
+		const adaWithNullAvatar: User = { ...ada, avatar: null }
+		server.use(sessionOk(adaWithNullAvatar))
+
+		await expect(fetchSession()).resolves.toEqual(adaWithNullAvatar)
 	})
 
 	it('returns null when there is no session', async () => {

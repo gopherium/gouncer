@@ -144,13 +144,16 @@ function avatarField(phone: boolean): Field<Account> {
  */
 function statusField(accounts: readonly Account[]): Field<Account> {
 	const labels = statusLabels()
-	const held = new Set(accounts.map(statusOf))
+	const presentStatuses = new Set(accounts.map(statusOf))
 	return {
 		id: 'status',
 		label: __('Status', DOMAIN),
 		type: 'text',
 		getValue: ({ item }) => statusOf(item),
-		elements: STATUSES.filter((status) => held.has(status)).map((status) => ({ value: status, label: labels[status] })),
+		elements: STATUSES.filter((status) => presentStatuses.has(status)).map((status) => ({
+			value: status,
+			label: labels[status],
+		})),
 		filterBy: { operators: ['isAny'] },
 		enableSorting: false,
 		render: ({ item }) => <Badge intent={STATUS_INTENTS[statusOf(item)]}>{labels[statusOf(item)]}</Badge>,

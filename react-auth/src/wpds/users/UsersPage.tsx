@@ -20,9 +20,9 @@ import { DataViews, filterSortAndPaginate } from '@wordpress/dataviews'
 import type { Action, View } from '@wordpress/dataviews'
 import { __, _x } from '@wordpress/i18n'
 import { people } from '@wordpress/icons'
-import { ButtonLink } from '@wordpress/ui'
+import { Button } from '@wordpress/ui'
 import { useCallback, useMemo, useState } from 'react'
-import type { ReactElement, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 import type { Account } from '../../account.js'
 import { fetchUsers, usersQueryKey } from '../../admin/index.js'
@@ -31,11 +31,11 @@ import { DOMAIN } from '../../domain.js'
 import { useSession } from '../../session.js'
 import { mayChangeRole, useUsersActions } from './actions.js'
 import { OpenRoleDialog } from './ChangeRoleDialog.js'
-import type { OpenedRole } from './ChangeRoleDialog.js'
+import type { RoleDialogTarget } from './ChangeRoleDialog.js'
 import { usersFields } from './fields.js'
 import type { UsersColumn } from './fields.js'
 import { ResendDialog } from './ResendDialog.js'
-import type { OpenedResend } from './ResendDialog.js'
+import type { ResendDialogTarget } from './ResendDialog.js'
 import type { ErrorMessages, RoleLabels } from './words.js'
 
 /** What an app hands the users page: the view it holds, its settings and its own words, all as data. */
@@ -52,11 +52,11 @@ export interface UsersPageProps {
 	roleLabels?: RoleLabels
 	/** The words the app gives the error codes only it answers. */
 	errorMessages?: ErrorMessages
-	/** The link element the Add User words go in, no header button when absent. */
-	addLink?: ReactElement<Record<string, unknown>>
+	/** Runs when the reader presses Add, no add button when absent. */
+	onAdd?: () => void
 	/** The tabs drawn under the header. */
 	tabs?: ReactNode
-	/** The level of the page title, 2 on a screen beside the sidebar. */
+	/** The page title's level in a frame with no bar or outside any frame, 1 when absent. */
 	headingLevel?: 1 | 2
 	/** The columns the app adds as data, after Role. */
 	columns?: readonly UsersColumn[]
@@ -73,7 +73,7 @@ interface ListProps extends UsersPageProps {
 	/** Opens Change role on the accounts, given the trigger it opened from. */
 	openRole: (accounts: Account[], trigger: Trigger) => void
 	/** Whether a write reloads the list. */
-	refreshing: boolean
+	isRefreshing: boolean
 }
 
 /** The accounts the list holds before the first read answers. */
@@ -92,33 +92,32 @@ const NO_MESSAGES: ErrorMessages = {}
 const NO_ROLES: readonly string[] = []
 
 /**
- * Returns the words of the header button adding an account.
- * @returns The words in the reader's language.
+ * Renders Add, an outline neutral button named Add user that runs the app's press handler.
+ * @param props - What runs on a press, and the size, compact in the page header.
+ * @returns The button.
  */
-function addUserLabel(): string {
-	return __('Add User', DOMAIN)
+function AddUserButton({ onAdd, size }: { onAdd: () => void; size?: 'compact' }) {
+	return (
+		<Button variant="outline" tone="neutral" size={size} aria-label={__('Add user', DOMAIN)} onClick={onAdd}>
+			{__('Add', DOMAIN)}
+		</Button>
+	)
 }
 
 /**
  * Renders what the list shows when no account is on it.
- * @param props - Whether a search or a filter narrowed the list, and the link element the Add User words go in.
- * @returns The empty state, offering the link when nothing narrowed the list.
+ * @param props - Whether a search or a filter narrowed the list, and what runs when the reader presses Add.
+ * @returns The empty state, offering Add when nothing narrowed the list.
  */
-function UsersEmpty({ narrowed, addLink }: Pick<UsersPageProps, 'addLink'> & { narrowed: boolean }) {
-	if (narrowed) {
+function UsersEmpty({ isNarrowed, onAdd }: Pick<UsersPageProps, 'onAdd'> & { isNarrowed: boolean }) {
+	if (isNarrowed) {
 		return <ListNoResults />
 	}
 	return (
 		<ListEmpty
 			icon={people}
 			title={__('No users yet', DOMAIN)}
-			actions={
-				addLink && (
-					<ButtonLink variant="solid" render={addLink}>
-						{addUserLabel()}
-					</ButtonLink>
-				)
-			}
+			actions={onAdd && <AddUserButton onAdd={onAdd} />}
 		/>
 	)
 }
@@ -128,7 +127,7 @@ function UsersEmpty({ narrowed, addLink }: Pick<UsersPageProps, 'addLink'> & { n
  * @param props - The account query, the actions, the reader, what opens Change role and what the app hands the page.
  * @returns The list, opening Change role from a name or a phone tap on an account the reader may change.
  */
-function UsersList({ users, actions, reader, openRole, refreshing, ...props }: ListProps) {
+function UsersList({ users, actions, reader, openRole, isRefreshing, ...props }: ListProps) {
 	const { list } = props
 	const accounts = users.data ?? NO_ACCOUNTS
 	const showAvatars = props.showAvatars ?? true
@@ -138,32 +137,32 @@ function UsersList({ users, actions, reader, openRole, refreshing, ...props }: L
 		() => usersFields(accounts, { roleLabels, showAvatars, columns, phone: list.phone }),
 		[accounts, roleLabels, showAvatars, columns, list.phone],
 	)
-	const shown = filterSortAndPaginate(accounts, list.view, fields)
-	const sizing = list.view.perPage === undefined && props.sizesFailed !== true
-	const changeable = (account: Account) => mayChangeRole(reader, account)
-	const tapped = (id: string) => {
-		const account = accounts.find((held) => held.id === id) as Account
-		if (changeable(account)) {
+	const accountsPage = filterSortAndPaginate(accounts, list.view, fields)
+	const isPageSizeUnknown = list.view.perPage === undefined && props.sizesFailed !== true
+	const mayReaderChangeRole = (account: Account) => mayChangeRole(reader, account)
+	const openRoleOnTap = (id: string) => {
+		const account = accounts.find((candidate) => candidate.id === id) as Account
+		if (mayReaderChangeRole(account)) {
 			openRole([account], 'row')
 		}
 	}
 	return (
 		<DataViews<Account>
-			data={shown.data}
-			paginationInfo={shown.paginationInfo}
+			data={accountsPage.data}
+			paginationInfo={accountsPage.paginationInfo}
 			fields={fields}
 			view={list.view}
 			onChangeView={list.onChangeView}
 			defaultLayouts={list.defaultLayouts}
 			selection={list.selection}
-			onChangeSelection={openOnTap(list, tapped)}
-			isItemClickable={changeable}
+			onChangeSelection={openOnTap(list, openRoleOnTap)}
+			isItemClickable={mayReaderChangeRole}
 			onClickItem={(account) => openRole([account], focusedTrigger())}
 			actions={actions}
-			isLoading={users.isPending || sizing || refreshing}
+			isLoading={users.isPending || isPageSizeUnknown || isRefreshing}
 			searchLabel={__('Search users…', DOMAIN)}
 			config={props.pageSizes === undefined ? undefined : { perPageSizes: props.pageSizes }}
-			empty={<UsersEmpty narrowed={viewNarrows(list.view)} addLink={props.addLink} />}
+			empty={<UsersEmpty isNarrowed={viewNarrows(list.view)} onAdd={props.onAdd} />}
 		/>
 	)
 }
@@ -177,36 +176,30 @@ export function UsersPage(props: UsersPageProps) {
 	const users = useQuery({ queryKey: usersQueryKey, queryFn: ({ signal }) => fetchUsers(signal) })
 	const reader = useSession().data ?? null
 	const client = useQueryClient()
-	const { run, region, refreshing } = useListRun('users', props.list.onChangeSelection)
+	const { run, listRef, isRefreshing } = useListRun('users', props.list.onChangeSelection)
 	const reload = useCallback(() => client.invalidateQueries({ queryKey: usersQueryKey }), [client])
-	const switches = useBulkRun<Account>(run, reload)
-	const write = useDialogRun<Account>(run, reload)
-	const focusBack = useFocusBack(users.isFetching, region)
-	const [opened, setOpened] = useState<OpenedRole>()
-	const openRole = useCallback((accounts: Account[], trigger: Trigger) => setOpened({ accounts, trigger }), [])
-	const [resending, setResending] = useState<OpenedResend>()
-	const openResend = useCallback((account: Account, trigger: Trigger) => setResending({ account, trigger }), [])
+	const bulkRun = useBulkRun<Account>(run, reload)
+	const dialogRun = useDialogRun<Account>(run, reload)
+	const focusBack = useFocusBack(users.isFetching, listRef)
+	const [changeRoleTarget, setChangeRoleTarget] = useState<RoleDialogTarget>()
+	const openRole = useCallback((accounts: Account[], trigger: Trigger) => setChangeRoleTarget({ accounts, trigger }), [])
+	const [resendTarget, setResendTarget] = useState<ResendDialogTarget>()
+	const openResend = useCallback((account: Account, trigger: Trigger) => setResendTarget({ account, trigger }), [])
 	const errorMessages = props.errorMessages ?? NO_MESSAGES
 	const roleLabels = props.roleLabels ?? NO_LABELS
-	const actions = useUsersActions({ reader, switches, errorMessages, openRole, openResend })
-	const grantable = reader?.grantable ?? NO_ROLES
+	const actions = useUsersActions({ reader, bulkRun, errorMessages, openRole, openResend })
+	const grantableRoles = reader?.grantable ?? NO_ROLES
 	const title = _x('Users', 'admin section', DOMAIN)
 	return (
 		<Page
 			title={title}
 			headingLevel={props.headingLevel}
 			subtitle={__('Manage who can sign in and what they can do.', DOMAIN)}
-			actions={
-				props.addLink === undefined ? undefined : (
-					<ButtonLink variant="solid" size="compact" render={props.addLink}>
-						{addUserLabel()}
-					</ButtonLink>
-				)
-			}
+			actions={props.onAdd === undefined ? undefined : <AddUserButton onAdd={props.onAdd} size="compact" />}
 			tabs={props.tabs}
-			list
+			isList
 			listLabel={title}
-			listRef={region}
+			listRef={listRef}
 		>
 			{users.isError ? (
 				<ErrorNotice>{__('Users could not be loaded.', DOMAIN)}</ErrorNotice>
@@ -216,25 +209,25 @@ export function UsersPage(props: UsersPageProps) {
 					actions={actions}
 					reader={reader}
 					openRole={openRole}
-					refreshing={refreshing}
+					isRefreshing={isRefreshing}
 					{...props}
 				/>
 			)}
 			<OpenRoleDialog
-				opened={opened}
-				held={users.data ?? NO_ACCOUNTS}
-				tools={{ grantable, roleLabels, errorMessages, write }}
-				onClose={() => setOpened(undefined)}
+				target={changeRoleTarget}
+				listedAccounts={users.data ?? NO_ACCOUNTS}
+				tools={{ grantableRoles, roleLabels, errorMessages, dialogRun }}
+				onClose={() => setChangeRoleTarget(undefined)}
 				onClearSelection={() => props.list.onChangeSelection([])}
 				onBack={focusBack}
 			/>
-			{resending === undefined ? null : (
+			{resendTarget === undefined ? null : (
 				<ResendDialog
-					account={resending.account}
+					account={resendTarget.account}
 					errorMessages={errorMessages}
 					onClose={() => {
-						setResending(undefined)
-						focusBack(resending.account.id, resending.trigger)
+						setResendTarget(undefined)
+						focusBack(resendTarget.account.id, resendTarget.trigger)
 					}}
 				/>
 			)}

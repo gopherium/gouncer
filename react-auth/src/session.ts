@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { hashKey, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { Query, QueryClient } from '@tanstack/react-query'
+import type { MutationOptions, Query, QueryClient } from '@tanstack/react-query'
 
 import { fetchSession, logout } from './api.js'
 import type { User } from './api.js'
@@ -10,6 +10,9 @@ import type { User } from './api.js'
  * sessionQueryKey is the react-query key the login session is cached under.
  */
 export const sessionQueryKey = ['session'] as const
+
+/** The react-query key every logout runs under. */
+export const logoutMutationKey = ['logout'] as const
 
 /** sessionQueryHash is the default hash of the session key. */
 const sessionQueryHash = hashKey(sessionQueryKey)
@@ -44,12 +47,20 @@ export function useSession() {
 
 /**
  * Ends the current session and drops every cached read of the signed-out account.
+ * @param onLogoutFailure - Runs when the session fails to end.
  * @returns The logout mutation.
  */
-export function useLogout() {
+export function useLogout(onLogoutFailure?: () => void) {
 	const queryClient = useQueryClient()
+	const clientDefaults = queryClient.defaultMutationOptions<MutationOptions>({ mutationKey: logoutMutationKey })
 	return useMutation({
+		mutationKey: logoutMutationKey,
+		networkMode: 'always',
 		mutationFn: logout,
+		onError: (...args) => {
+			onLogoutFailure?.()
+			return clientDefaults.onError?.(...args)
+		},
 		onSuccess: async () => {
 			await queryClient.cancelQueries()
 			queryClient.setQueryData(sessionQueryKey, null)

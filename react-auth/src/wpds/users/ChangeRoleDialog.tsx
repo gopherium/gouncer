@@ -15,17 +15,17 @@ import type { ErrorMessages, RoleLabels } from './words.js'
 /** What Change role needs from the page. */
 export interface RoleTools {
 	/** The roles the reader may give, the one carrying most capabilities first. */
-	grantable: readonly string[]
+	grantableRoles: readonly string[]
 	/** The labels the app gives its own roles. */
 	roleLabels: RoleLabels
 	/** The words the app gives the error codes only it answers. */
 	errorMessages: ErrorMessages
 	/** Runs the role write over the accounts, reads the list again and answers the dialog. */
-	write: DialogRun<Account>
+	dialogRun: DialogRun<Account>
 }
 
 /** The Change role dialog the page holds open, on the accounts it acts on and the trigger it opened from. */
-export interface OpenedRole {
+export interface RoleDialogTarget {
 	/** The accounts the dialog acts on. */
 	accounts: Account[]
 	/** The trigger the dialog opened from, which takes the focus back once the dialog is done. */
@@ -47,12 +47,12 @@ interface DialogProps {
 /**
  * Returns the role the dialog opens on, the one account's role the reader may give.
  * @param accounts - The accounts the dialog acts on.
- * @param grantable - The roles the reader may give.
+ * @param grantableRoles - The roles the reader may give.
  * @returns The role, empty for several accounts or for a role the reader may not give.
  */
-function startingRole(accounts: readonly Account[], grantable: readonly string[]): string {
-	const [first] = accounts
-	return accounts.length === 1 && grantable.includes(first.role) ? first.role : ''
+function startingRole(accounts: readonly Account[], grantableRoles: readonly string[]): string {
+	const [firstAccount] = accounts
+	return accounts.length === 1 && grantableRoles.includes(firstAccount.role) ? firstAccount.role : ''
 }
 
 /**
@@ -61,13 +61,13 @@ function startingRole(accounts: readonly Account[], grantable: readonly string[]
  * @returns The dialog.
  */
 function ChangeRoleDialog({ accounts, tools, onClose, onSent }: DialogProps) {
-	const [start] = useState(() => startingRole(accounts, tools.grantable))
-	const [chosen, setChosen] = useState(start)
+	const [openingRole] = useState(() => startingRole(accounts, tools.grantableRoles))
+	const [roleChoice, setRoleChoice] = useState(openingRole)
 	const send = (signal: AbortSignal) =>
 		tools
-			.write(
+			.dialogRun(
 				accounts,
-				(account) => setUserRole(account.id, chosen, signal),
+				(account) => setUserRole(account.id, roleChoice, signal),
 				roleWords(tools.errorMessages, signal),
 				signal,
 			)
@@ -83,16 +83,16 @@ function ChangeRoleDialog({ accounts, tools, onClose, onSent }: DialogProps) {
 			description={roleLineOf(accounts)}
 			submitLabel={__('Change role', DOMAIN)}
 			cancelLabel={__('Cancel', DOMAIN)}
-			canSubmit={chosen !== '' && accounts.some((account) => account.role !== chosen)}
+			canSubmit={roleChoice !== '' && accounts.some((account) => account.role !== roleChoice)}
 			onSubmit={send}
 			onClose={onClose}
 		>
 			<RoleSelect
-				grantable={tools.grantable}
-				value={chosen}
-				onChange={setChosen}
+				grantable={tools.grantableRoles}
+				value={roleChoice}
+				onChange={setRoleChoice}
 				roleLabels={tools.roleLabels}
-				placeholder={start === '' ? __('Change role to…', DOMAIN) : undefined}
+				placeholder={openingRole === '' ? __('Change role to…', DOMAIN) : undefined}
 			/>
 		</FormDialog>
 	)
@@ -101,11 +101,11 @@ function ChangeRoleDialog({ accounts, tools, onClose, onSent }: DialogProps) {
 /**
  * Returns the accounts as the list read them last, one the list no longer holds as the dialog opened on it.
  * @param accounts - The accounts the dialog opened on.
- * @param held - The accounts the list read last.
+ * @param listedAccounts - The accounts the list read last.
  * @returns The accounts, in the order the dialog opened on them.
  */
-function asHeld(accounts: readonly Account[], held: readonly Account[]): Account[] {
-	return accounts.map((account) => held.find((one) => one.id === account.id) ?? account)
+function accountsAsListed(accounts: readonly Account[], listedAccounts: readonly Account[]): Account[] {
+	return accounts.map((account) => listedAccounts.find((listedAccount) => listedAccount.id === account.id) ?? account)
 }
 
 /**
@@ -114,31 +114,38 @@ function asHeld(accounts: readonly Account[], held: readonly Account[]): Account
  * @returns The dialog, giving the focus back to its trigger once it closed.
  */
 export function OpenRoleDialog({
-	opened,
-	held,
+	target,
+	listedAccounts,
 	tools,
 	onClose,
 	onClearSelection,
 	onBack,
 }: {
-	opened?: OpenedRole
-	held: readonly Account[]
+	target?: RoleDialogTarget
+	listedAccounts: readonly Account[]
 	tools: RoleTools
 	onClose: () => void
 	onClearSelection: () => void
 	onBack: (id: string, trigger: Trigger) => void
 }) {
-	if (opened === undefined) {
+	if (target === undefined) {
 		return null
 	}
 	const close = () => {
 		onClose()
-		onBack(opened.accounts[0].id, opened.trigger)
+		onBack(target.accounts[0].id, target.trigger)
 	}
-	const sent = () => {
-		if (opened.trigger === 'bulk') {
+	const clearBulkSelection = () => {
+		if (target.trigger === 'bulk') {
 			onClearSelection()
 		}
 	}
-	return <ChangeRoleDialog accounts={asHeld(opened.accounts, held)} tools={tools} onClose={close} onSent={sent} />
+	return (
+		<ChangeRoleDialog
+			accounts={accountsAsListed(target.accounts, listedAccounts)}
+			tools={tools}
+			onClose={close}
+			onSent={clearBulkSelection}
+		/>
+	)
 }

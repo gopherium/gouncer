@@ -66,20 +66,20 @@ test('titles the page Users with what the page is for under it', async () => {
 	expect(screen.getByText('Manage who can sign in and what they can do.')).toHaveClass('godmin-page__subtitle')
 })
 
-test('draws the accounts inside a list region named Users, out to the canvas edges', async () => {
+test('draws the accounts inside a list group named Users, out to the canvas edges', async () => {
 	renderUsers()
 
-	const region = await screen.findByRole('region', { name: 'Users' })
-	expect(region).toHaveClass('godmin-page__list')
-	expect(within(region).getByRole('searchbox', { name: 'Search users…' })).toBeInTheDocument()
+	const listGroup = await screen.findByRole('group', { name: 'Users' })
+	expect(listGroup).toHaveClass('godmin-page__list')
+	expect(within(listGroup).getByRole('searchbox', { name: 'Search users…' })).toBeInTheDocument()
 })
 
-test('says the list is empty, with no add button, when no account exists and the app hands no add link', async () => {
+test('says the list is empty, with no add button, when no account exists and the app hands no onAdd', async () => {
 	holding([])
 	renderUsers()
 
 	const heading = await screen.findByRole('heading', { level: 2, name: 'No users yet' })
-	expect(within(heading.closest('.godmin-empty') as HTMLElement).queryByRole('link')).not.toBeInTheDocument()
+	expect(within(heading.closest('.godmin-empty') as HTMLElement).queryByRole('button')).not.toBeInTheDocument()
 })
 
 test('says nobody matched when a search finds no account', async () => {

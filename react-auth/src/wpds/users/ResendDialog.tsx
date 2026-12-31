@@ -14,7 +14,7 @@ import { errorMessageOf, timeOutOf } from './words.js'
 import type { ErrorMessages } from './words.js'
 
 /** The Resend invitation dialog the page holds open, on its account and the trigger it opened from. */
-export interface OpenedResend {
+export interface ResendDialogTarget {
 	/** The pending account the dialog acts on. */
 	account: Account
 	/** The trigger the dialog opened from, which takes the focus back once the dialog is done. */
@@ -37,7 +37,7 @@ interface ResendProps {
  * @param signal - The signal the dialog handed the write.
  * @returns The write, settled as it settles unless the signal fires first.
  */
-function stopping<T>(write: Promise<T>, signal: AbortSignal): Promise<T> {
+function abortableWrite<T>(write: Promise<T>, signal: AbortSignal): Promise<T> {
 	return new Promise((settle, fail) => {
 		signal.addEventListener('abort', () => fail(signal.reason), { once: true })
 		write.then(settle, fail)
@@ -51,22 +51,22 @@ function stopping<T>(write: Promise<T>, signal: AbortSignal): Promise<T> {
  */
 export function ResendDialog({ account, errorMessages, onClose }: ResendProps) {
 	const toaster = useToaster()
-	const resend = useMutation({ mutationFn: (signal: AbortSignal) => resendInvite(account.email, signal) })
-	const [link, setLink] = useState<string>()
+	const resendMutation = useMutation({ mutationFn: (signal: AbortSignal) => resendInvite(account.email, signal) })
+	const [activationLink, setActivationLink] = useState<string>()
 	const linkField = useRef<HTMLInputElement>(null)
 	useEffect(() => {
-		if (link !== undefined) {
+		if (activationLink !== undefined) {
 			linkField.current?.focus()
 		}
-	}, [link])
+	}, [activationLink])
 	const send = (signal: AbortSignal) =>
-		stopping(resend.mutateAsync(signal), signal).then(
-			(sent): DialogAnswer | undefined => {
-				if (sent.delivered) {
+		abortableWrite(resendMutation.mutateAsync(signal), signal).then(
+			(deliveryReport): DialogAnswer | undefined => {
+				if (deliveryReport.delivered) {
 					toaster.show(sprintf(__('Invitation sent to "%(name)s".', DOMAIN), { name: account.name }))
 					return undefined
 				}
-				setLink(sent.activation_link)
+				setActivationLink(deliveryReport.activation_link)
 				return { close: false }
 			},
 			(error: unknown): DialogAnswer => ({
@@ -75,21 +75,23 @@ export function ResendDialog({ account, errorMessages, onClose }: ResendProps) {
 			}),
 		)
 	const question = __('Send a new invitation to "%(name)s" (%(email)s)? The link sent before stops working.', DOMAIN)
-	const asking = link === undefined
+	const isAskingToResend = activationLink === undefined
 	return (
 		<FormDialog
 			title={__('Resend invitation', DOMAIN)}
 			description={
-				asking
+				isAskingToResend
 					? sprintf(question, { name: account.name, email: account.email })
 					: __('No mail server is configured. Deliver the activation link by hand.', DOMAIN)
 			}
-			submitLabel={asking ? __('Resend invitation', DOMAIN) : __('Done', DOMAIN)}
-			cancelLabel={asking ? __('Cancel', DOMAIN) : undefined}
-			onSubmit={asking ? send : () => undefined}
+			submitLabel={isAskingToResend ? __('Resend invitation', DOMAIN) : __('Done', DOMAIN)}
+			cancelLabel={isAskingToResend ? __('Cancel', DOMAIN) : undefined}
+			onSubmit={isAskingToResend ? send : () => undefined}
 			onClose={onClose}
 		>
-			{asking ? null : <InputControl ref={linkField} label={__('Activation link', DOMAIN)} readOnly value={link} />}
+			{isAskingToResend ? null : (
+				<InputControl ref={linkField} label={__('Activation link', DOMAIN)} readOnly value={activationLink} />
+			)}
 		</FormDialog>
 	)
 }

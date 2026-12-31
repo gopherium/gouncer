@@ -33,6 +33,7 @@ const oursFuzzyInTheList: [context: string, msgid: string][] = [
 	['', '%s user could not be enabled.'],
 	['', '%s user disabled.'],
 	['', '%s user enabled.'],
+	['', 'Add user'],
 	['', 'Change role'],
 	['', 'Change role to…'],
 	['', 'Changed roles.'],
@@ -61,7 +62,7 @@ const oursFuzzyInTheList: [context: string, msgid: string][] = [
 ]
 
 const wordpressReviewedInTheList: [context: string, msgid: string][] = [
-	['', 'Add User'],
+	['', 'Add'],
 	['', 'Avatar'],
 	['', 'Cancel'],
 	['', 'Email'],
@@ -80,7 +81,7 @@ const wordpressReviewedInTheList: [context: string, msgid: string][] = [
 ]
 
 const frenchWordpressReviewed: [context: string, msgid: string][] = [
-	['', 'Add User'],
+	['', 'Add'],
 	['', 'Avatar'],
 	['', 'Cancel'],
 	['', 'Caps lock is on.'],
@@ -255,11 +256,19 @@ test('keeps Rol in Spanish where WordPress says Perfil', async () => {
 })
 
 test('takes Comptes in French as WordPress names users', async () => {
-	const held = await catalogFor('fr-FR')
+	const frenchCatalog = await catalogFor('fr-FR')
 
-	expect(held?.['admin section\u0004Users']).toEqual(['Comptes'])
-	expect(held?.['Add User']).toEqual(['Ajouter un compte'])
-	expect(held?.['No users yet']).toEqual(['Aucun compte pour l’instant'])
+	expect(frenchCatalog?.['admin section\u0004Users']).toEqual(['Comptes'])
+	expect(frenchCatalog?.['Add user']).toEqual(['Ajouter un compte'])
+	expect(frenchCatalog?.['No users yet']).toEqual(['Aucun compte pour l’instant'])
+})
+
+test('carries the Spanish and French of Add and Add user', async () => {
+	const spanishCatalog = await catalogFor('es-ES')
+	const frenchCatalog = await catalogFor('fr-FR')
+
+	expect([spanishCatalog?.['Add'], spanishCatalog?.['Add user']]).toEqual([['Añadir'], ['Añadir usuario']])
+	expect([frenchCatalog?.['Add'], frenchCatalog?.['Add user']]).toEqual([['Ajouter'], ['Ajouter un compte']])
 })
 
 test('reads the users list failure the way both admins already say it in Spanish', async () => {

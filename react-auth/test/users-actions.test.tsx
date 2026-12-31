@@ -322,7 +322,7 @@ test('puts the focus on the list once a bulk disable ends with the reader still 
 	await userEvent.click(await (await bulkBar()).findByRole('button', { name: 'Disable' }))
 
 	await toast('2 users disabled.')
-	await waitFor(() => expect(screen.getByRole('region', { name: 'Users' })).toHaveFocus())
+	await waitFor(() => expect(screen.getByRole('group', { name: 'Users' })).toHaveFocus())
 })
 
 test('marks the list reloading after a bulk run until the accounts come back', async () => {
@@ -357,5 +357,5 @@ test('reads the list again once after a bulk run, whatever the count', async () 
 
 	await toast('2 users disabled.')
 	expect(reads).toHaveBeenCalledTimes(1)
-	expect(within(screen.getByRole('region', { name: 'Users' })).getAllByRole('row')).toHaveLength(4)
+	expect(within(screen.getByRole('group', { name: 'Users' })).getAllByRole('row')).toHaveLength(4)
 })

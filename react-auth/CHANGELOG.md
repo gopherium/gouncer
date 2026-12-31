@@ -10,6 +10,26 @@ Releases are tagged `react-auth@X.Y.Z` and publish to npm from CI. The
 npm-style tag stays invisible to the Go toolchain, unlike a
 `react-auth/vX.Y.Z` tag naming the directory's stub module.
 
+## [Unreleased]
+
+### Added
+
+- `/wpds/account` with `AccountMenuItems`, the Log out row of the Account menu in godmin's bar, which signs out at once and shows a failure in a toast.
+- `useLogout` takes `onLogoutFailure`, which runs when the session fails to end, also once its caller unmounted.
+- The session user carries an optional `avatar`, the address of the reader's picture, which may be `null`.
+
+### Changed
+
+- **Breaking.** `/wpds/users` moves to godmin 0.37: the optional `@gopherium/godmin` peer is `>=0.37.0 <0.38.0`, where it was `>=0.36.0 <0.37.0`. The "Upgrading from godmin 0.36.0" part of godmin's `docs/build-and-versioning.md` lists what else an app changes.
+- **Breaking.** `UsersPage` takes `onAdd`, a press handler, in place of `addLink`. Add is an outline, neutral, compact button named "Add user", and the empty list repeats it at its default size.
+- The list of `UsersPage` is a group named Users, where it was a region, so a test that finds it by role looks for a group.
+- `usersMenuItem` sits in the Manage group of godmin's menu.
+- A log out pressed while the browser is offline fails at once, where it waited for the connection.
+
+### Removed
+
+- The "Add User" string, since the add button now reads "Add" and is named "Add user".
+
 ## [0.23.0] - 2026-12-25
 
 ### Changed
