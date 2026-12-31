@@ -70,6 +70,23 @@ function seedLastAccountListAndSession(sourceClient: QueryClient) {
 	seedSession(sourceClient)
 }
 
+/**
+ * Runs a logout the server fails and waits until it has failed.
+ * @param client - The query client the logout runs on.
+ * @param onLogoutFailure - The callback useLogout takes.
+ */
+async function failLogout(client: QueryClient, onLogoutFailure?: () => void) {
+	server.use(logoutFailure())
+	const wrapper = ({ children }: { children: ReactNode }) => (
+		<QueryClientProvider client={client}>{children}</QueryClientProvider>
+	)
+	const { result } = renderHook(() => useLogout(onLogoutFailure), { wrapper })
+
+	result.current.mutate()
+
+	await waitFor(() => expect(result.current.isError).toBe(true))
+}
+
 test('drops the cached session when a query reports it gone', async () => {
 	const client = createAuthQueryClient({ queries: { retry: false } })
 	seedSession(client)
@@ -120,18 +137,23 @@ test('drops the cached session when a mutation reports it gone', async () => {
 })
 
 test("runs the client's own mutation error handler for a failed logout that got no callback", async () => {
-	server.use(logoutFailure())
 	const onError = vi.fn()
-	const client = createAuthQueryClient({ mutations: { onError } })
-	const wrapper = ({ children }: { children: ReactNode }) => (
-		<QueryClientProvider client={client}>{children}</QueryClientProvider>
-	)
-	const { result } = renderHook(() => useLogout(), { wrapper })
 
-	result.current.mutate()
+	await failLogout(createAuthQueryClient({ mutations: { onError } }))
 
-	await waitFor(() => expect(result.current.isError).toBe(true))
 	expect(onError).toHaveBeenCalledOnce()
+})
+
+test("runs the callback of a failed logout and then the client's own mutation error handler", async () => {
+	const onError = vi.fn()
+	const onLogoutFailure = vi.fn()
+
+	await failLogout(createAuthQueryClient({ mutations: { onError } }), onLogoutFailure)
+
+	expect(onLogoutFailure).toHaveBeenCalledOnce()
+	expect(onError).toHaveBeenCalledOnce()
+	expect(onError.mock.calls[0][0]).toBeInstanceOf(Error)
+	expect(onLogoutFailure).toHaveBeenCalledBefore(onError)
 })
 
 test('drops every other cached read when the session answers a different account', () => {

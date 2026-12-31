@@ -85,7 +85,8 @@ const user = useSession().data
 - Log out stays disabled while a logout runs, also in a menu opened
   again.
 - An app's own log out control passes the same kind of callback to
-  `useLogout(onLogoutFailure)`. It runs also once the control unmounted.
+  `useLogout(onLogoutFailure)`. It runs also once the control unmounted,
+  and before the `mutations.onError` your query client has.
 
 ## Links under the form
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { hashKey, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { Query, QueryClient } from '@tanstack/react-query'
+import type { MutationOptions, Query, QueryClient } from '@tanstack/react-query'
 
 import { fetchSession, logout } from './api.js'
 import type { User } from './api.js'
@@ -52,11 +52,15 @@ export function useSession() {
  */
 export function useLogout(onLogoutFailure?: () => void) {
 	const queryClient = useQueryClient()
+	const clientDefaults = queryClient.defaultMutationOptions<MutationOptions>({ mutationKey: logoutMutationKey })
 	return useMutation({
 		mutationKey: logoutMutationKey,
 		networkMode: 'always',
 		mutationFn: logout,
-		...(onLogoutFailure && { onError: onLogoutFailure }),
+		onError: (...args) => {
+			onLogoutFailure?.()
+			return clientDefaults.onError?.(...args)
+		},
 		onSuccess: async () => {
 			await queryClient.cancelQueries()
 			queryClient.setQueryData(sessionQueryKey, null)
