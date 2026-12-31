@@ -66,8 +66,10 @@ setup wizard, keep `AuthGate` in place while it reads again.
 ## Account menu
 
 `AccountMenuItems` draws Log out, the one row it gives the `menu` of
-godmin's `Frame.Bar` `account`. The session user carries `avatar`, the
-address of the reader's picture, which may be `null`.
+godmin's `Frame.Bar` `account`. The session user carries an optional
+`avatar`, the address of the reader's picture, which may be `null`. It
+is there only when your server sends it, and Account shows the
+reader's initials without it.
 
 ```tsx
 const user = useSession().data
@@ -199,7 +201,6 @@ const list = useListView<View>(usersListDefaults({ perPage: settings?.pageSize }
   outline, neutral, compact button in the header, and at its default
   size in the empty list. Pass a press that goes to your create screen.
   No Add shows without it.
-
 - An app with no page size setting passes a fixed `perPage` to
   `usersListDefaults`. The list shows as loading until it has a page
   size or `sizesFailed`.
