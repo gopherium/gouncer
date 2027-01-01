@@ -49,6 +49,7 @@
     "cover": "vitest run --coverage",
     "pot": "node scripts/write-pot.ts",
     "lint": "oxlint",
+    "typecheck": "tsc --noEmit",
     "prepublishOnly": "pnpm run build"
   },
   "publishConfig": {
@@ -128,6 +129,7 @@
     "@types/gettext-parser": "9.0.0",
     "@types/node": "^26.1.1",
     "@types/react": "^19.2.17",
+    "@types/react-dom": "~19.2.7",
     "@types/zxcvbn": "4.4.5",
     "@typescript/native": "npm:typescript@~7.1.2",
     "@vitejs/plugin-react": "^6.0.3",
