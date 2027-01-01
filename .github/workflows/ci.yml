@@ -71,6 +71,7 @@ jobs:
         with:
           node-version: 22
       - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
       - run: pnpm run cover
       - run: pnpm exec oxlint
       - run: pnpm exec eslint .
