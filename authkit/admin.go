@@ -47,7 +47,7 @@ type AdminConfig struct {
 	Roles RoleSource
 	// Avatars is how each account's avatar is drawn, copied on construction. Nil or the off mode draws none.
 	Avatars *avatar.Options
-	// AvatarSize is the size in pixels avatars are drawn at, avatar.DefaultSize when zero.
+	// AvatarSize is each avatar's size in pixels within avatar.MinSize to avatar.MaxSize, avatar.DefaultSize when zero.
 	AvatarSize int
 }
 
