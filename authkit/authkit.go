@@ -3,6 +3,7 @@
 package authkit
 
 import (
+	"cmp"
 	"errors"
 	"net/http"
 	"slices"
@@ -11,6 +12,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/gopherium/gouncer"
+	"github.com/gopherium/gouncer/avatar"
 )
 
 // defaultCookieName applies the __Host- prefix for Secure, Path=/,
@@ -32,6 +34,10 @@ type Config struct {
 	Privileged gouncer.Roles
 	// Capabilities answers the capabilities a role carries. Nil fills none.
 	Capabilities CapabilitySource
+	// Avatars is how the signed-in user's avatar is drawn, copied on construction. Nil or the off mode draws none.
+	Avatars *avatar.Options
+	// AvatarSize is the avatar's size in pixels within avatar.MinSize to avatar.MaxSize, avatar.DefaultSize when zero.
+	AvatarSize int
 }
 
 // Handlers serves login sessions over HTTP.
@@ -41,6 +47,8 @@ type Handlers struct {
 	ttl          time.Duration
 	privileged   gouncer.Roles
 	capabilities CapabilitySource
+	avatars      avatar.Options
+	avatarSize   int
 	// newSession issues login sessions; a field so failure paths stay
 	// testable.
 	newSession func(userID uuid.UUID) (gouncer.Session, error)
@@ -62,6 +70,8 @@ func New(cfg Config) *Handlers {
 		ttl:          ttl,
 		privileged:   slices.Clone(cfg.Privileged),
 		capabilities: cfg.Capabilities,
+		avatars:      avatarsOf(cfg.Avatars),
+		avatarSize:   cmp.Or(cfg.AvatarSize, avatar.DefaultSize),
 		newSession:   gouncer.NewSession,
 	}
 }
