@@ -9,6 +9,11 @@ Releases of this module are tagged `authkit/vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- `Config.Avatars`, which fills the new `Identity.Avatar`, the signed-in user's `avatar` in the login, session and activate answers, none when nil or off.
+- `Config.AvatarSize`, the size that avatar is drawn at, `avatar.DefaultSize` when zero.
+
 ### Changed
 
 - The module needs Go 1.27.5.

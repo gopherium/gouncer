@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/gopherium/gouncer"
+	"github.com/gopherium/gouncer/avatar"
 )
 
 // Identity is the authenticated user exposed to handlers, deliberately
@@ -19,6 +20,7 @@ type Identity struct {
 	Role         string    `json:"role"`
 	Capabilities []string  `json:"capabilities,omitzero"`
 	Grantable    []string  `json:"grantable,omitzero"`
+	Avatar       string    `json:"avatar,omitempty"`
 }
 
 // CapabilitySource answers the capabilities a role carries.
@@ -33,9 +35,10 @@ type GrantableSource interface {
 	Grantable(caller string) []string
 }
 
-// identityOf returns the identity a user is known by, with what its role carries and without its credentials.
+// identityOf returns the identity a user is known by, its avatar and what its role carries, without its credentials.
 func (h *Handlers) identityOf(u gouncer.User) Identity {
 	identity := Identity{ID: u.ID, Email: u.Email, Name: u.Name, Role: u.Role}
+	identity.Avatar = avatar.Address(u.Name, u.Email, h.avatarSize, h.avatars)
 	if h.capabilities == nil {
 		return identity
 	}
